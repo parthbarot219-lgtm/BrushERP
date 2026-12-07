@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../security/auth.service';
+import { LanguageService } from '../../services/language.service';
 
 interface NavGroup { name: string; icon: string; links: { name: string; path: string }[] }
 
@@ -57,5 +58,6 @@ export class AdminLayout {
     ] }
   ];
 
-  constructor(readonly auth: AuthService) {}
+  constructor(readonly auth: AuthService,readonly language:LanguageService) {}
+  label(text:string):string{return this.language.translate(text);}
 }

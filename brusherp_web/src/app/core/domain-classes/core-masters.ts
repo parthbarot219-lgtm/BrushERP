@@ -1,4 +1,4 @@
-export type MasterFieldType = 'text' | 'number' | 'date' | 'select' | 'checkbox';
+export type MasterFieldType = 'text' | 'number' | 'date' | 'select' | 'checkbox' | 'file';
 export interface MasterField { key: string; label: string; type?: MasterFieldType; required?: boolean; min?: number; step?: number | 'any'; options?: string[]; defaultValue?: string | number | boolean | null }
 export interface MasterColumn { key: string; label: string }
 export interface CoreMasterDefinition { entity: string; title: string; searchColumn: string; fields: MasterField[]; columns: MasterColumn[] }
@@ -9,7 +9,8 @@ const branch = { entity: 'company-branch', title: 'Company & Branch', searchColu
   { key: 'name', label: 'Name', required: true },
   { key: 'type', label: 'Type', type: 'select' as const, required: true, options: ['Head Office', 'Branch', 'Godown'], defaultValue: 'Head Office' },
   { key: 'city', label: 'City' }, { key: 'state', label: 'State' }, { key: 'gstin', label: 'GSTIN' },
-  { key: 'address', label: 'Address' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }, status
+  { key: 'address', label: 'Address' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' },
+  { key: 'status', label: 'Status', type: 'select' as const, required: true, options: ['Active', 'Pending', 'Inactive'], defaultValue: 'Active' }
 ], columns: [{ key: 'name', label: 'Name' }, { key: 'type', label: 'Type' }, { key: 'city', label: 'City' }, { key: 'state', label: 'State' }, { key: 'gstin', label: 'GSTIN' }, { key: 'status', label: 'Status' }] } satisfies CoreMasterDefinition;
 
 const finishedProduct = { entity: 'finished-product', title: 'Finished Product Master', searchColumn: 'Name', fields: [
@@ -25,7 +26,7 @@ const finishedProduct = { entity: 'finished-product', title: 'Finished Product M
   { key: 'retailPrice', label: 'Retail price', type: 'number' as const, min: 0, step: 0.01 },
   { key: 'minimumStock', label: 'Minimum stock', type: 'number' as const, min: 0, step: 0.001 },
   { key: 'openingStock', label: 'Opening stock', type: 'number' as const, min: 0, step: 0.001 },
-  { key: 'packConfiguration', label: 'Pack configuration' }, { key: 'imageUrl', label: 'Image URL' }, status
+  { key: 'packConfiguration', label: 'Pack configuration' }, { key: 'imageUrl', label: 'Product image URL', type: 'text' as const }, status
 ], columns: [{ key: 'code', label: 'Code' }, { key: 'name', label: 'Product' }, { key: 'category', label: 'Category' }, { key: 'size', label: 'Size' }, { key: 'unit', label: 'Unit' }, { key: 'dealerPrice', label: 'Dealer price' }, { key: 'status', label: 'Status' }] } satisfies CoreMasterDefinition;
 
 const supplier = { entity: 'supplier', title: 'Suppliers', searchColumn: 'Name', fields: [
@@ -43,7 +44,7 @@ const dealer = { entity: 'dealer-customer', title: 'Dealers & Customers', search
   { key: 'city', label: 'City' }, { key: 'address', label: 'Address' },
   { key: 'creditLimit', label: 'Credit limit', type: 'number' as const, min: 0, step: 0.01 },
   { key: 'paymentTerms', label: 'Payment terms', type: 'select' as const, required: true, options: ['Advance', 'Cash on delivery', '7 days', '15 days', '30 days', '45 days'], defaultValue: 'Advance' },
-  { key: 'category', label: 'Category', type: 'select' as const, required: true, options: ['Dealer', 'Distributor', 'Retail Customer'], defaultValue: 'Dealer' },
+  { key: 'category', label: 'Category', type: 'select' as const, required: true, options: ['Dealer', 'Distributor', 'Retail', 'Retail Customer'], defaultValue: 'Dealer' },
   { key: 'openingBalance', label: 'Opening balance', type: 'number' as const, step: 0.01 }, status
 ], columns: [{ key: 'code', label: 'Code' }, { key: 'businessName', label: 'Business name' }, { key: 'contactPerson', label: 'Contact' }, { key: 'city', label: 'City' }, { key: 'category', label: 'Category' }, { key: 'creditLimit', label: 'Credit limit' }, { key: 'status', label: 'Status' }] } satisfies CoreMasterDefinition;
 

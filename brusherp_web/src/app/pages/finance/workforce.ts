@@ -103,8 +103,9 @@ export class WorkforcePage implements OnInit {
   savePayment():void{
     if(this.paymentForm.invalid){this.paymentForm.markAllAsTouched();return;}
     const x=this.paymentForm.getRawValue();
+    const paymentType=x.paymentType==='Salary Payment'?'Salary':x.paymentType==='Wage Payment'?'Piece Wage':x.paymentType;
     this.api.createWorkerPayment({
-      workerId:Number(x.workerId),paymentDate:x.paymentDate,paymentType:x.paymentType,paymentMode:x.paymentMode,
+      workerId:Number(x.workerId),paymentDate:x.paymentDate,paymentType:paymentType,paymentMode:x.paymentMode,
       amount:Number(x.amount),reference:x.reference||null,remarks:x.remarks||null,
       wagesPayableAccountId:Number(x.wagesPayableAccountId),paymentAccountId:Number(x.paymentAccountId)
     }).subscribe({

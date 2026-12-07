@@ -29,7 +29,7 @@
 @if(paymentOpen){<div class="inv-backdrop" (click)="paymentOpen=false"><section class="inv-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()"><header><div><span class="eyebrow">WORKER PAYMENT</span><h2>Record advance or wage</h2></div><button class="icon-button" (click)="paymentOpen=false">×</button></header><form [formGroup]="paymentForm" (ngSubmit)="savePayment()"><div class="inv-form-grid">
 <label>Worker<select formControlName="workerId">@for(w of workers;track w['id']){<option [ngValue]="$any(w['id'])">{{w['name']}}</option>}</select></label>
 <label>Payment date<input type="date" formControlName="paymentDate"></label>
-<label>Payment type<select formControlName="paymentType"><option>Advance</option><option>Salary</option><option>Piece Wage</option></select></label>
+<label>Payment type<select formControlName="paymentType"><option>Advance</option><option>Salary Payment</option><option>Wage Payment</option></select></label>
 <label>Payment mode<select formControlName="paymentMode"><option>Cash</option><option>Bank Transfer</option><option>UPI</option><option>Cheque</option></select></label>
 <label>Amount<input type="number" min="0.01" step="0.01" formControlName="amount"></label>
 <label>Wages payable account<select formControlName="wagesPayableAccountId">@for(a of wagesAccounts();track a['id']){<option [ngValue]="$any(a['id'])">{{a['code']}} · {{a['name']}}</option>}</select></label>

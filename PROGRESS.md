@@ -40,5 +40,17 @@
   - Validation: Angular build PASS (existing SCSS budget warning)
   - Validation: Angular tests unchanged: 1 existing `app.spec.ts` title failure
   - Smoke: dashboard, reports, cash/bank books, notifications, invoices, dispatch, statements and job cards - 200
-- [ ] Phase 4 - field/status/action/language parity
+- [x] Phase 4 - field/status/action/language parity
+  - [x] Company branch Pending status and migration added
+  - [x] Finished Product image remains URL-based; safer than speculative file storage
+  - [x] Dealer category includes exact HTML Retail plus existing Retail Customer extra
+  - [x] Purchase and production status options verified/retained
+  - [x] Worker salary/wage payment labels mapped safely to existing backend values
+  - [x] English/Hindi language switch added with local persisted preference
+  - [x] Core master Edit/Archive and CSV/Print actions retained
+  - [x] Separate purchase/sales returns retained; combined view skipped to avoid disrupting workflows
+  - Validation: .NET build PASS (0 warnings, 0 errors)
+  - Validation: Angular build PASS (existing SCSS budget warning)
+  - Validation: Angular tests unchanged: 1 existing `app.spec.ts` title failure
+  - Smoke: core masters, purchase/production, workforce, POS, users, returns and challan routes - 200
 - [ ] Final implementation report

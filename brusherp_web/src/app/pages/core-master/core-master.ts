@@ -85,6 +85,13 @@ export class CoreMasterPage implements OnInit {
   get pageCount(): number { return Math.max(1, Math.ceil(this.totalRecord / this.pageSize)); }
   get visibleEnd(): number { return Math.min(this.pageNo * this.pageSize, this.totalRecord); }
   printPage(): void { window.print(); }
+  exportCsv():void{
+    const headers=this.definition.columns.map(c=>c.label);
+    const escape=(v:unknown)=>`"${String(v??'').replaceAll('"','""')}"`;
+    const csv=[headers.map(escape).join(','),...this.rows.map(row=>this.definition.columns.map(c=>escape(this.display(row,c.key))).join(','))].join('\r\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    const anchor=document.createElement('a');anchor.href=url;anchor.download=`${this.definition.entity}.csv`;anchor.click();URL.revokeObjectURL(url);
+  }
 
   private resetForm(row?: MasterRow): void {
     const controls: Record<string, FormControl> = {};
