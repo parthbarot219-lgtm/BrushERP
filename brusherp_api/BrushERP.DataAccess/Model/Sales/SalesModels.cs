@@ -15,6 +15,13 @@ public sealed class SalesQuotationInsertRequest
  [Range(typeof(DateTime),"1900-01-01","2100-12-31")] public DateTime ValidUntil { get; init; }
  [StringLength(500)] public string? Remarks { get; init; }
 }
+
+public sealed class SalesPriceResolveRequest
+{
+ [Range(1,long.MaxValue)] public long CustomerId { get; init; }
+ [Range(1,long.MaxValue)] public long ProductId { get; init; }
+ [Range(typeof(DateTime),"1900-01-01","2100-12-31")] public DateTime PriceDate { get; init; }
+}
 public sealed class SalesQuotationStatusRequest { [Range(1,long.MaxValue)] public long Id { get; init; } [Required,StringLength(12)] public string Status { get; init; }=""; }
 public sealed class SalesOrderListRequest:BaseListRequest { }
 public sealed class SalesOrderInsertRequest

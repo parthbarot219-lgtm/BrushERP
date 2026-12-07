@@ -4,7 +4,7 @@ import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CoreMasterService, MasterRow } from '../../core/services/core-master.service';
-import { FinanceService, WorkerAttendance, WorkerPayment } from '../../core/services/finance.service';
+import { FinanceService, WorkerAttendance, WorkerPayment, WorkerPayroll } from '../../core/services/finance.service';
 
 @Component({
   selector:'app-workforce',
@@ -15,9 +15,10 @@ import { FinanceService, WorkerAttendance, WorkerPayment } from '../../core/serv
 })
 export class WorkforcePage implements OnInit {
   private readonly pageChangeDetection = registerPageChangeDetector();
-  tab:'attendance'|'payments'='attendance';
+  tab:'attendance'|'payments'|'payroll'='attendance';
   attendance:WorkerAttendance[]=[];
   payments:WorkerPayment[]=[];
+  payroll:WorkerPayroll[]=[];
   workers:MasterRow[]=[];
   accounts:MasterRow[]=[];
   attendanceOpen=false;
@@ -66,6 +67,9 @@ export class WorkforcePage implements OnInit {
     });
     this.api.workerPayments({searchValue:'',pageSize:200,pageNo:1}).subscribe({
       next:r=>this.payments=r.data??[],error:e=>this.error=e?.error?.message??'Could not load worker payments.'
+    });
+    this.api.workerPayroll({searchValue:'',pageSize:200,pageNo:1,fromDate:null,toDate:null}).subscribe({
+      next:r=>this.payroll=r.data??[],error:e=>this.error=e?.error?.message??'Could not calculate worker payroll.'
     });
   }
 

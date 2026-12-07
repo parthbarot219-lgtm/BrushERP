@@ -4,6 +4,7 @@
 <div class="inv-tabs">
   <button [class.active]="tab==='attendance'" (click)="tab='attendance'">Attendance</button>
   <button [class.active]="tab==='payments'" (click)="tab='payments'">Payments</button>
+  <button [class.active]="tab==='payroll'" (click)="tab='payroll'">Payroll Summary</button>
 </div>
 @if(tab==='attendance'){
 <section class="inv-card"><header><div><h2>Attendance</h2><p>One attendance record per worker per date.</p></div><button class="primary" (click)="openAttendance()">Add attendance</button></header>
@@ -17,6 +18,7 @@
 @for(row of payments;track row.id){<tr><td>{{row.paymentDate|date:'dd MMM yyyy'}}</td><td><b>{{row.workerName}}</b></td><td>{{row.paymentType}}</td><td>{{row.paymentMode}}</td><td>{{row.amount|currency:'INR':'symbol':'1.2-2'}}</td><td>{{row.voucherId?'VCH-'+row.voucherId:'—'}}</td><td>{{row.reference||'—'}}</td></tr>}@empty{<tr><td colspan="7" class="empty">No worker payments found.</td></tr>}
 </tbody></table></div></section>
 }
+@if(tab==='payroll'){<section class="inv-card"><header><div><h2>Worker payroll</h2><p>Fixed salary from attendance and piece earnings from accepted production.</p></div></header><div class="inv-table-wrap"><table><thead><tr><th>Worker</th><th>Pay type</th><th>Days / piece qty</th><th>Earned</th><th>Advance + paid</th><th>Pending</th></tr></thead><tbody>@for(row of payroll;track row.workerId){<tr><td><b>{{row.workerName}}</b></td><td>{{row.payType}}</td><td>{{row.payType==='Fixed Salary'?(row.attendanceDays|number:'1.0-1')+' days':(row.pieceQuantity|number:'1.0-3')+' pieces'}}</td><td>{{row.earned|currency:'INR':'symbol':'1.2-2'}}</td><td>{{row.paid|currency:'INR':'symbol':'1.2-2'}}</td><td><b>{{row.pending|currency:'INR':'symbol':'1.2-2'}}</b></td></tr>}@empty{<tr><td colspan="6" class="empty">No payroll values found.</td></tr>}</tbody></table></div></section>}
 @if(attendanceOpen){<div class="inv-backdrop" (click)="attendanceOpen=false"><section class="inv-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()"><header><div><span class="eyebrow">ATTENDANCE</span><h2>Record attendance</h2></div><button class="icon-button" (click)="attendanceOpen=false">×</button></header><form [formGroup]="attendanceForm" (ngSubmit)="saveAttendance()"><div class="inv-form-grid">
 <label>Worker<select formControlName="workerId">@for(w of workers;track w['id']){<option [ngValue]="$any(w['id'])">{{w['name']}}</option>}</select></label>
 <label>Date<input type="date" formControlName="attendanceDate"></label>

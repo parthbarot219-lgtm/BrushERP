@@ -41,4 +41,5 @@ public sealed class FinanceController(IFinanceRepository repository):ControllerB
  [HttpPost("gst/other/list")] public async Task<IActionResult> OtherGstEntries([FromBody]OtherGstEntryListRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.GetOtherGstEntries(r));
  [HttpPost("gst/other")] public async Task<IActionResult> CreateOtherGstEntry([FromBody]OtherGstEntryInsertRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.CreateOtherGstEntry(r,UserId));
  [HttpPost("vouchers/{id:long}/reverse")] public async Task<IActionResult> ReverseVoucher(long id)=>ApiResponseHelper.HandleApiResponse(await repository.ReverseVoucher(new VoucherReverseRequest{Id=id},UserId));
+ [HttpPost("workers/payroll")] public async Task<IActionResult> WorkerPayroll([FromBody]WorkerPayrollRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.GetWorkerPayroll(r));
 }

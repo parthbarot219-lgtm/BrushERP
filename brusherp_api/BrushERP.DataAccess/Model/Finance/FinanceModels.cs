@@ -157,3 +157,9 @@ public sealed class VoucherReverseRequest
 {
  [Range(1,long.MaxValue)] public long Id { get; init; }
 }
+
+public sealed class WorkerPayrollRequest:BaseListRequest
+{
+ [Range(typeof(DateTime),"1900-01-01","2100-12-31")] public DateTime? FromDate { get; init; }
+ [Range(typeof(DateTime),"1900-01-01","2100-12-31")] public DateTime? ToDate { get; init; }
+}

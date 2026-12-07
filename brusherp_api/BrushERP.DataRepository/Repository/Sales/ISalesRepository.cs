@@ -28,4 +28,5 @@ public interface ISalesRepository
  Task<ApiResponse<JsonElement>> CreatePaymentFollowUp(PaymentFollowUpInsertRequest request,long? userId);
  Task<ApiResponse<JsonElement>> UpdatePaymentFollowUp(PaymentFollowUpUpdateRequest request,long? userId);
  Task<ApiResponse<JsonElement>> CreatePosSale(PosSaleInsertRequest request,long? userId);
+ Task<ApiResponse<JsonElement>> ResolveSalesPrice(SalesPriceResolveRequest request);
 }

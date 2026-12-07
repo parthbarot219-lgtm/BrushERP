@@ -39,4 +39,5 @@ export class SalesService {
  createPaymentFollowUp(value:{customerId:number;followUpDate:string;promisedDate:string;promisedAmount:number;note:string;status:string}){return this.http.post<ApiResponse<unknown>>(this.url('payment-follow-ups'),value);}
  updatePaymentFollowUp(value:{id:number;promisedDate:string;promisedAmount:number;note:string;status:string}){return this.http.put<ApiResponse<unknown>>(this.url('payment-follow-ups'),value);}
  posSale(value:{invoiceDate:string;branchId:number;customerId:number;productId:number;quantity:number;rate:number;discountPercent:number;barcode:string;paymentMode:string;paidAmount:number;paymentAccountId:number|null;receivableAccountId:number;salesAccountId:number;taxAccountId:number;reference:string;remarks:string}){return this.http.post<ApiResponse<unknown>>(this.url('pos'),value);}
+ resolvePrice(value:{customerId:number;productId:number;priceDate:string}){return this.http.post<ApiResponse<{customerId:number;productId:number;rate:number;source:string}>>(this.url('price/resolve'),value);}
 }

@@ -18,6 +18,13 @@ export class SalesPage implements OnInit {
  load():void{const req={searchValue:'',pageSize:200,pageNo:1};this.api.quotations(req).subscribe({next:r=>this.quotations=r.data??[],error:e=>this.error=e?.error?.message??'Could not load quotations.'});this.api.orders(req).subscribe({next:r=>this.orders=r.data??[],error:e=>this.error=e?.error?.message??'Could not load sales orders.'});}
  setTab(tab:SalesTab):void{this.tab=tab;this.formOpen=false;this.error='';}
  open():void{this.formOpen=true;this.error='';this.form.reset({quotationDate:this.today(),orderDate:this.today(),customerId:Number(this.customers[0]?.id??0),productId:Number(this.products[0]?.id??0),quantity:1,rate:0,discountPercent:0,validUntil:this.today(),deliveryDate:this.today(),remarks:''});}
+ resolvePrice():void{
+  const customerId=Number(this.form.controls['customerId'].value);
+  const productId=Number(this.form.controls['productId'].value);
+  if(!customerId||!productId)return;
+  const priceDate=this.tab==='quotation'?String(this.form.controls['quotationDate'].value):String(this.form.controls['orderDate'].value);
+  this.api.resolvePrice({customerId,productId,priceDate}).subscribe({next:r=>{if(r.data?.rate!=null)this.form.controls['rate'].setValue(r.data.rate);},error:e=>this.error=e?.error?.message??'Could not resolve dealer price.'});
+ }
  stockFor(productId:unknown):number{return this.stocks.find(s=>s.productId===Number(productId))?.availableQuantity??0;}
  canAccept(q:SalesQuotation):boolean{return q.status==='Open'&&q.validUntil>=this.today();}
  save():void{if(this.form.invalid){this.form.markAllAsTouched();return;}const x=this.form.getRawValue();const customerId=Number(x.customerId),productId=Number(x.productId),quantity=Number(x.quantity),rate=Number(x.rate),discountPercent=Number(x.discountPercent);const request=this.tab==='quotation'?this.api.createQuotation({quotationDate:x.quotationDate,customerId,productId,quantity,rate,discountPercent,validUntil:x.validUntil,remarks:x.remarks}):this.api.createOrder({orderDate:x.orderDate,customerId,productId,quantity,rate,discountPercent,deliveryDate:x.deliveryDate,remarks:x.remarks});request.subscribe({next:r=>{this.notice=r.message;this.formOpen=false;this.load();},error:e=>this.error=e?.error?.message??'Sales record could not be saved.'});}

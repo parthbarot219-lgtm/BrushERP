@@ -35,4 +35,5 @@ public sealed class SalesController(ISalesRepository repository):ControllerBase
  [HttpPost("payment-follow-ups")] public async Task<IActionResult> CreatePaymentFollowUp([FromBody]PaymentFollowUpInsertRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.CreatePaymentFollowUp(r,UserId));
  [HttpPut("payment-follow-ups")] public async Task<IActionResult> UpdatePaymentFollowUp([FromBody]PaymentFollowUpUpdateRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.UpdatePaymentFollowUp(r,UserId));
  [HttpPost("pos")] public async Task<IActionResult> CreatePosSale([FromBody]PosSaleInsertRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.CreatePosSale(r,UserId));
+ [HttpPost("price/resolve")] public async Task<IActionResult> ResolveSalesPrice([FromBody]SalesPriceResolveRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.ResolveSalesPrice(r));
 }

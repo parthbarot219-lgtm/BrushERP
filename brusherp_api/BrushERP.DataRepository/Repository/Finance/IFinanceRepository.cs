@@ -34,4 +34,5 @@ public interface IFinanceRepository
  Task<ApiResponse<JsonElement>> GetOtherGstEntries(OtherGstEntryListRequest request);
  Task<ApiResponse<JsonElement>> CreateOtherGstEntry(OtherGstEntryInsertRequest request,long? userId);
  Task<ApiResponse<JsonElement>> ReverseVoucher(VoucherReverseRequest request,long? userId);
+ Task<ApiResponse<JsonElement>> GetWorkerPayroll(WorkerPayrollRequest request);
 }

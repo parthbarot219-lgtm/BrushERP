@@ -23,6 +23,7 @@ export interface GstRegistration { id:number; gstin:string; legalName:string; tr
 export interface GstRateRow { id:number; rate:number; description:string; status:string }
 export interface HsnRow { id:number; hsn:string; description:string; gstRate:number; uqc:string }
 export interface OtherGstEntry { id:number; entryDate:string; entryType:string; party:string|null; gstin:string|null; taxable:number; gstPct:number; taxType:string; remarks:string|null }
+export interface WorkerPayroll { workerId:number; workerName:string; payType:string; monthlySalary:number; pieceRate:number; attendanceDays:number; overtimeHours:number; pieceQuantity:number; earned:number; paid:number; pending:number }
 
 @Injectable({providedIn:'root'})
 export class FinanceService {
@@ -56,4 +57,5 @@ export class FinanceService {
  otherGstEntries(request:PageRequest){return this.http.post<ApiResponse<OtherGstEntry[]>>(this.url('gst/other/list'),request);}
  createOtherGstEntry(value:{entryDate:string;entryType:string;party:string|null;gstin:string|null;taxable:number;gstPct:number;taxType:string;remarks:string|null}){return this.http.post<ApiResponse<unknown>>(this.url('gst/other'),value);}
  reverseVoucher(id:number){return this.http.post<ApiResponse<unknown>>(this.url(`vouchers/${id}/reverse`),{});}
+ workerPayroll(value:{searchValue:string;pageSize:number;pageNo:number;fromDate:string|null;toDate:string|null}){return this.http.post<ApiResponse<WorkerPayroll[]>>(this.url('workers/payroll'),value);}
 }

@@ -17,7 +17,19 @@
   - Validation: Angular build PASS (existing SCSS budget warning)
   - Validation: Angular tests unchanged: 1 existing `app.spec.ts` title failure
   - Smoke: `/dashboard`, `/barcode-management`, `/barcode-scan-log`, `/gst-maintenance`, `/delivery-challan`, `/dispatch`, `/vouchers`, `/backup-audit` - 200
-- [ ] Phase 2 - server business logic and linking
+- [x] Phase 2 - server business logic and linking
+  - [x] Dealer/effective/category/standard price resolution added to Sales and POS; manual overrides preserved
+  - [x] Credit-limit server validation verified in sales invoice procedure
+  - [x] BOM wastage/status/material issue and negative-stock rules verified server-side
+  - [x] Stock, purchase, sales, receipt, return, QC, production, packaging and accounting auto-links verified in persisted procedures
+  - [x] Automatic job-card creation verified in production-order insert
+  - [x] Worker payroll summary added with fixed salary and piece earnings
+  - [x] Weighted-average raw stock valuation and finished-goods valuation report procedure added
+  - [x] GST and automatic accounting voucher links verified server-side
+  - Validation: .NET build PASS (0 warnings, 0 errors)
+  - Validation: Angular build PASS (existing SCSS budget warning)
+  - Validation: Angular tests unchanged: 1 existing `app.spec.ts` title failure
+  - Smoke: sales, POS, workforce, BOM, material issue, QC, packaging and sales-return routes - 200
 - [ ] Phase 3 - dashboard, reports, print/export, notifications
 - [ ] Phase 4 - field/status/action/language parity
 - [ ] Final implementation report

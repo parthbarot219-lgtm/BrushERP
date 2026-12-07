@@ -62,6 +62,16 @@ export class PosBillingPage implements OnInit {
       this.form.controls['rate'].setValue(Number(product['standardPrice']??0));
       this.form.controls['barcode'].setValue(String(product['barcode']??''));
     }
+    this.resolvePrice();
+  }
+
+  resolvePrice():void{
+    const customerId=Number(this.form.controls['customerId'].value);
+    const productId=Number(this.form.controls['productId'].value);
+    if(!customerId||!productId)return;
+    this.api.resolvePrice({customerId,productId,priceDate:String(this.form.controls['invoiceDate'].value)}).subscribe({
+      next:r=>{if(r.data?.rate!=null)this.form.controls['rate'].setValue(r.data.rate);}
+    });
   }
 
   lookupBarcode():void{

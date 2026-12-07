@@ -4,7 +4,7 @@
 <form [formGroup]="form" (ngSubmit)="save()" style="padding:17px"><div class="inv-form-grid">
 <label>Invoice date<input type="date" formControlName="invoiceDate"></label>
 <label>Seller branch<select formControlName="branchId">@for(b of branches;track b['id']){<option [ngValue]="$any(b['id'])">{{b['name']}} · {{b['state']||'State required'}}</option>}</select></label>
-<label>Customer<select formControlName="customerId">@for(c of customers;track c['id']){<option [ngValue]="$any(c['id'])">{{c['businessName']||c['name']}} · {{c['category']}}</option>}</select></label>
+<label>Customer<select formControlName="customerId" (change)="resolvePrice()">@for(c of customers;track c['id']){<option [ngValue]="$any(c['id'])">{{c['businessName']||c['name']}} · {{c['category']}}</option>}</select></label>
 <label>Barcode / scan<div style="display:flex;gap:8px"><input formControlName="barcode" placeholder="Scan or type barcode"><button type="button" class="secondary" (click)="lookupBarcode()">Find</button></div></label>
 <label>Product<select formControlName="productId" (change)="productChanged()">@for(p of products;track p['id']){<option [ngValue]="$any(p['id'])">{{p['code']}} · {{p['name']}} · available {{stockFor(p['id'])|number:'1.0-3'}}</option>}</select></label>
 <label>Quantity<input type="number" min="0.001" step="0.001" formControlName="quantity"></label>
