@@ -1,0 +1,8 @@
+DROP PROCEDURE IF EXISTS dbo.USP_PURCHASEINVOICE_INSERT;
+DROP PROCEDURE IF EXISTS dbo.USP_PURCHASEINVOICE_LIST;
+GO
+IF OBJECT_ID(N'dbo.AccountingVoucher',N'U') IS NOT NULL AND COL_LENGTH(N'dbo.AccountingVoucher',N'SourceModule') IS NOT NULL
+ DELETE dbo.AccountingVoucher WHERE SourceModule=N'PurchaseInvoice';
+GO
+DROP TABLE IF EXISTS dbo.PurchaseInvoice;
+GO

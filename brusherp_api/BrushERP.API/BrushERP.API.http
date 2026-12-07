@@ -1,0 +1,6 @@
+@BrushERP.API_HostAddress = http://localhost:5195
+
+GET {{BrushERP.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

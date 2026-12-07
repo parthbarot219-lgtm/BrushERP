@@ -1,0 +1,14 @@
+<div class="inv-heading"><div><span class="eyebrow">ERP · ALERTS</span><h1>Notifications</h1><p>Review and close operational alerts.</p></div><div><button class="secondary" (click)="generate()">Generate alerts</button> <button class="primary" (click)="openCreate()">＋ Add notification</button></div></div>
+@if(notice){<div class="notice" role="status">{{notice}}</div>}@if(error){<div class="alert" role="alert">{{error}}</div>}
+<section class="inv-card"><header><div><h2>Alert inbox</h2><p>Open notifications appear first.</p></div></header>
+<div class="inv-table-wrap"><table><thead><tr><th>Severity</th><th>Category</th><th>Title / message</th><th>Reference</th><th>Created</th><th>Status</th><th></th></tr></thead><tbody>
+@for(row of rows;track row.id){<tr><td><span class="status" [class.low]="row.severity==='Low'||row.severity==='Medium'">{{row.severity}}</span></td><td>{{row.category}}</td><td><b>{{row.title}}</b><small>{{row.message}}</small></td><td>{{row.referenceModule||'—'}}@if(row.referenceId){ · {{row.referenceId}}}</td><td>{{row.createdAt|date:'medium'}}</td><td><span class="status" [class.low]="row.status==='Done'">{{row.status}}</span></td><td class="actions">@if(row.status==='Open'){<button (click)="done(row)">Mark done</button>}</td></tr>}@empty{<tr><td colspan="7" class="empty">No notifications found.</td></tr>}
+</tbody></table></div></section>
+@if(formOpen){<div class="inv-backdrop" (click)="formOpen=false"><section class="inv-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()"><header><div><span class="eyebrow">NOTIFICATION</span><h2>Create alert</h2></div><button class="icon-button" (click)="formOpen=false">×</button></header><form [formGroup]="form" (ngSubmit)="save()"><div class="inv-form-grid">
+<label>Category<input formControlName="category" maxlength="40"></label>
+<label>Severity<select formControlName="severity"><option>High</option><option>Medium</option><option>Low</option></select></label>
+<label class="wide">Title<input formControlName="title" maxlength="160"></label>
+<label class="wide">Message<input formControlName="notificationMessage" maxlength="500"></label>
+<label>Reference module<input formControlName="referenceModule" maxlength="40"></label>
+<label>Reference ID<input type="number" min="1" formControlName="referenceId"></label>
+</div><footer><button type="button" class="secondary" (click)="formOpen=false">Cancel</button><button class="primary" [disabled]="form.invalid">Create notification</button></footer></form></section></div>}

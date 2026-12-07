@@ -1,0 +1,7 @@
+DROP PROCEDURE IF EXISTS dbo.USP_EXPENSE_INSERT;
+DROP PROCEDURE IF EXISTS dbo.USP_EXPENSE_LIST;
+GO
+IF OBJECT_ID(N'dbo.AccountingVoucher',N'U') IS NOT NULL AND COL_LENGTH(N'dbo.AccountingVoucher',N'SourceModule') IS NOT NULL
+ DELETE dbo.AccountingVoucher WHERE SourceModule=N'Expense';
+DROP TABLE IF EXISTS dbo.Expense;
+GO

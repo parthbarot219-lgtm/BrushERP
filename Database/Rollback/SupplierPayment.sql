@@ -1,0 +1,8 @@
+DROP PROCEDURE IF EXISTS dbo.USP_SUPPLIERPAYMENT_INSERT;
+DROP PROCEDURE IF EXISTS dbo.USP_SUPPLIERPAYMENT_LIST;
+GO
+IF OBJECT_ID(N'dbo.AccountingVoucher',N'U') IS NOT NULL AND COL_LENGTH(N'dbo.AccountingVoucher',N'SourceModule') IS NOT NULL
+ DELETE dbo.AccountingVoucher WHERE SourceModule=N'SupplierPayment';
+GO
+DROP TABLE IF EXISTS dbo.SupplierPayment;
+GO

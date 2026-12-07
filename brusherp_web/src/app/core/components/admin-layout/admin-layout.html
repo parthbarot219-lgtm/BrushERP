@@ -1,0 +1,20 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/dashboard"><span class="brand-mark">B</span><span><b>BrushERP</b><small>Siddhi Swastik Brush</small></span></a>
+    <nav aria-label="Main navigation">
+      @for (group of groups; track group.name) {
+        <section class="nav-group">
+          <div class="group-title"><span>{{ group.icon }}</span>{{ group.name }}</div>
+          @for (link of group.links; track link.path) {
+            <a class="nav-link" [routerLink]="link.path" routerLinkActive="active">{{ link.name }}</a>
+          }
+        </section>
+      }
+    </nav>
+    <div class="sidebar-foot">ERP workspace · v1.0</div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><div><span class="eyebrow">SIDDHI SWASTIK BRUSH</span><strong>Manufacturing · Trading · Accounts</strong></div><button class="user-chip" (click)="auth.logout()"><span class="avatar">O</span><span>Owner<small>Sign out</small></span></button></header>
+    <section class="page-content"><router-outlet /></section>
+  </main>
+</div>

@@ -1,0 +1,16 @@
+<div class="inv-heading"><div><span class="eyebrow">SALES · CUSTOMER PRICING</span><h1>Dealer Price List</h1><p>Maintain customer-specific product rates and validity periods.</p></div><button class="primary" (click)="openCreate()" [disabled]="!customers.length||!products.length">＋ Add dealer price</button></div>
+@if(notice){<div class="notice" role="status">{{notice}}</div>}@if(error){<div class="alert" role="alert">{{error}}</div>}
+<section class="inv-card"><header><div><h2>Customer price records</h2><p>Active or inactive rates for dealers, distributors and retail customers.</p></div></header>
+<div class="inv-table-wrap"><table><thead><tr><th>Customer</th><th>Product</th><th>Rate</th><th>Discount</th><th>Valid from</th><th>Valid until</th><th>Status</th><th></th></tr></thead><tbody>
+@for(row of rows;track row.id){<tr><td><b>{{row.customerName}}</b><small>{{row.customerCode}}</small></td><td><b>{{row.productName}}</b><small>{{row.productCode}}</small></td><td>{{row.rate|currency:'INR':'symbol':'1.2-4'}}</td><td>{{row.discountPercent|number:'1.0-3'}}%</td><td>{{row.validFrom|date:'mediumDate'}}</td><td>{{row.validUntil|date:'mediumDate'}}</td><td><span class="status" [class.low]="row.status==='Inactive'">{{row.status}}</span></td><td class="actions"><button (click)="openEdit(row)">Edit</button></td></tr>}@empty{<tr><td colspan="8" class="empty">No dealer price records found.</td></tr>}
+</tbody></table></div></section>
+@if(formOpen){<div class="inv-backdrop" (click)="formOpen=false"><section class="inv-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()"><header><div><span class="eyebrow">DEALER PRICE</span><h2>{{editing?'Edit dealer price':'Add dealer price'}}</h2></div><button class="icon-button" (click)="formOpen=false">×</button></header><form [formGroup]="form" (ngSubmit)="save()"><div class="inv-form-grid">
+<label>Customer<select formControlName="customerId">@for(c of customers;track c['id']){<option [ngValue]="$any(c['id'])">{{c['businessName']||c['name']}} · {{c['category']}}</option>}</select></label>
+<label>Product<select formControlName="productId">@for(p of products;track p['id']){<option [ngValue]="$any(p['id'])">{{p['code']}} · {{p['name']}}</option>}</select></label>
+<label>Rate<input type="number" min="0" step="0.0001" formControlName="rate"></label>
+<label>Discount %<input type="number" min="0" max="100" step="0.001" formControlName="discountPercent"></label>
+<label>Valid from<input type="date" formControlName="validFrom"></label>
+<label>Valid until<input type="date" formControlName="validUntil"></label>
+<label>Status<select formControlName="status"><option>Active</option><option>Inactive</option></select></label>
+<label class="wide">Remarks<input formControlName="remarks" maxlength="500"></label>
+</div><p class="helper">The saved rate applies to this customer/product/date range. Activate only verified commercial terms.</p><footer><button type="button" class="secondary" (click)="formOpen=false">Cancel</button><button class="primary" [disabled]="form.invalid">Save price</button></footer></form></section></div>}

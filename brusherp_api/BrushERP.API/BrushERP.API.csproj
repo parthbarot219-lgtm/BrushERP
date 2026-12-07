@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>ec40a656-b5f5-403c-b529-66cc338529fb</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.12" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BrushERP.DataAccess\BrushERP.DataAccess.csproj" />
+    <ProjectReference Include="..\BrushERP.DataServices\BrushERP.DataServices.csproj" />
+    <ProjectReference Include="..\BrushERP.DataRepository\BrushERP.DataRepository.csproj" />
+  </ItemGroup>
+
+</Project>

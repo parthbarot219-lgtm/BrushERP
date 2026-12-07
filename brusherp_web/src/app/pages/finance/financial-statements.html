@@ -1,0 +1,19 @@
+<div class="inv-heading"><div><span class="eyebrow">FINANCE · ACCOUNTING STATEMENTS</span><h1>Financial Statements</h1><p>P&L, balance sheet and cash-flow summaries calculated from posted vouchers.</p></div><button class="primary" (click)="print()">Print</button></div>
+@if(error){<div class="alert" role="alert">{{error}}</div>}
+<section class="inv-card" style="padding:16px;margin-bottom:16px"><form [formGroup]="form" (ngSubmit)="load()"><div class="inv-form-grid">
+<label>Statement<select formControlName="reportType"><option value="ProfitLoss">Profit & Loss</option><option value="BalanceSheet">Balance Sheet</option><option value="CashFlow">Cash Flow</option></select></label>
+<label>From date<input type="date" formControlName="fromDate"></label>
+<label>As of / to date<input type="date" formControlName="toDate"></label>
+<div><button class="primary" [disabled]="form.invalid">Calculate statement</button></div>
+</div></form></section>
+@if(report){
+<section class="inv-card" style="padding:16px;margin-bottom:16px">
+@if(report.reportType==='ProfitLoss'){<div class="inv-metrics"><article><span>Income</span><b>{{report.totals.income|currency:'INR':'symbol':'1.2-2'}}</b></article><article><span>Expenses</span><b>{{report.totals.expenses|currency:'INR':'symbol':'1.2-2'}}</b></article><article class="warn"><span>Net profit / loss</span><b>{{report.totals.netProfit|currency:'INR':'symbol':'1.2-2'}}</b></article></div>}
+@if(report.reportType==='BalanceSheet'){<div class="inv-metrics"><article><span>Assets</span><b>{{report.totals.assets|currency:'INR':'symbol':'1.2-2'}}</b></article><article><span>Liabilities</span><b>{{report.totals.liabilities|currency:'INR':'symbol':'1.2-2'}}</b></article><article><span>Capital</span><b>{{(report.totals.capital??0)+(report.totals.retainedEarnings??0)|currency:'INR':'symbol':'1.2-2'}}</b></article><article class="warn"><span>Statement difference</span><b>{{report.totals.difference|currency:'INR':'symbol':'1.2-2'}}</b></article></div>}
+@if(report.reportType==='CashFlow'){<div class="inv-metrics"><article><span>Operating</span><b>{{report.totals.operatingActivity|currency:'INR':'symbol':'1.2-2'}}</b></article><article><span>Investing</span><b>{{report.totals.investingActivity|currency:'INR':'symbol':'1.2-2'}}</b></article><article><span>Financing</span><b>{{report.totals.financingActivity|currency:'INR':'symbol':'1.2-2'}}</b></article><article class="warn"><span>Net cash flow</span><b>{{report.totals.netCashFlow|currency:'INR':'symbol':'1.2-2'}}</b></article></div>}
+<p class="helper">This is an accounting working report. Final statutory presentation and retained-earnings treatment require accountant review.</p>
+</section>
+<section class="inv-card"><header><div><h2>{{report.reportType==='ProfitLoss'?'P&L account lines':report.reportType==='BalanceSheet'?'Balance-sheet lines':'Cash-flow lines'}}</h2></div></header><div class="inv-table-wrap"><table><thead><tr><th>Code</th><th>Account / category</th><th>Group</th><th>Amount</th></tr></thead><tbody>
+@for(line of report.lines;track (line.code||line.category)){<tr><td>{{line.code||'—'}}</td><td>{{line.name||line.category}}</td><td>{{line.accountGroup||'—'}}</td><td>{{line.amount|currency:'INR':'symbol':'1.2-2'}}</td></tr>}@empty{<tr><td colspan="4" class="empty">No accounting lines in this statement.</td></tr>}
+</tbody></table></div></section>
+}

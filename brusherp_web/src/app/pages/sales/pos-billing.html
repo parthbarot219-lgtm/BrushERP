@@ -1,0 +1,21 @@
+<div class="inv-heading"><div><span class="eyebrow">SALES · COUNTER BILLING</span><h1>POS Billing</h1><p>Barcode-assisted counter sale with stock outward and GST accounting.</p></div></div>
+@if(notice){<div class="notice" role="status">{{notice}}</div>}@if(error){<div class="alert" role="alert">{{error}}</div>}
+<section class="inv-card"><header><div><h2>New counter sale</h2><p>Paid-now sales create an immediate receipt; unpaid sales remain customer receivables.</p></div><b>{{totalEstimate()|currency:'INR':'symbol':'1.2-2'}}</b></header>
+<form [formGroup]="form" (ngSubmit)="save()" style="padding:17px"><div class="inv-form-grid">
+<label>Invoice date<input type="date" formControlName="invoiceDate"></label>
+<label>Seller branch<select formControlName="branchId">@for(b of branches;track b['id']){<option [ngValue]="$any(b['id'])">{{b['name']}} · {{b['state']||'State required'}}</option>}</select></label>
+<label>Customer<select formControlName="customerId">@for(c of customers;track c['id']){<option [ngValue]="$any(c['id'])">{{c['businessName']||c['name']}} · {{c['category']}}</option>}</select></label>
+<label>Barcode / scan<div style="display:flex;gap:8px"><input formControlName="barcode" placeholder="Scan or type barcode"><button type="button" class="secondary" (click)="lookupBarcode()">Find</button></div></label>
+<label>Product<select formControlName="productId" (change)="productChanged()">@for(p of products;track p['id']){<option [ngValue]="$any(p['id'])">{{p['code']}} · {{p['name']}} · available {{stockFor(p['id'])|number:'1.0-3'}}</option>}</select></label>
+<label>Quantity<input type="number" min="0.001" step="0.001" formControlName="quantity"></label>
+<label>Rate<input type="number" min="0" step="0.0001" formControlName="rate"></label>
+<label>Discount %<input type="number" min="0" max="100" step="0.001" formControlName="discountPercent"></label>
+<label>Payment mode<select formControlName="paymentMode"><option>Cash</option><option>Bank Transfer</option><option>UPI</option><option>Cheque</option></select></label>
+<label>Paid now<input type="number" min="0" step="0.01" formControlName="paidAmount"></label>
+<label>Cash/bank account<select formControlName="paymentAccountId"><option [ngValue]="0">None</option>@for(a of assetAccounts();track a['id']){<option [ngValue]="$any(a['id'])">{{a['code']}} · {{a['name']}}</option>}</select></label>
+<label>Receivable account<select formControlName="receivableAccountId">@for(a of receivableAccounts();track a['id']){<option [ngValue]="$any(a['id'])">{{a['code']}} · {{a['name']}}</option>}</select></label>
+<label>Sales income account<select formControlName="salesAccountId">@for(a of salesAccounts();track a['id']){<option [ngValue]="$any(a['id'])">{{a['code']}} · {{a['name']}}</option>}</select></label>
+<label>GST output account<select formControlName="taxAccountId">@for(a of taxAccounts();track a['id']){<option [ngValue]="$any(a['id'])">{{a['code']}} · {{a['name']}}</option>}</select></label>
+<label>Reference<input formControlName="reference" maxlength="120"></label>
+<label class="wide">Remarks<input formControlName="remarks" maxlength="500"></label>
+</div><p class="helper">POST saves a POS sales order, GST invoice, finished-goods outward movement and optional paid receipt in one transaction.</p><footer><button class="primary" [disabled]="form.invalid||!branches.length||!customers.length||!products.length||!accounts.length">Complete POS sale</button></footer></form></section>

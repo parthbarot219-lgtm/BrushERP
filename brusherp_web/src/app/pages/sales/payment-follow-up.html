@@ -1,0 +1,14 @@
+<div class="inv-heading"><div><span class="eyebrow">SALES · COLLECTIONS</span><h1>Payment Follow-up</h1><p>Track dealer promises and outstanding collection dates.</p></div><button class="primary" (click)="openCreate()" [disabled]="!customers.length">＋ Add follow-up</button></div>
+@if(notice){<div class="notice" role="status">{{notice}}</div>}@if(error){<div class="alert" role="alert">{{error}}</div>}
+<section class="inv-card"><header><div><h2>Collection promises</h2><p>Opening balance and invoice balances are shown with each promise.</p></div></header>
+<div class="inv-table-wrap"><table><thead><tr><th>Dealer</th><th>Outstanding</th><th>Follow-up date</th><th>Promised date</th><th>Promised amount</th><th>Status</th><th>Note</th><th></th></tr></thead><tbody>
+@for(row of rows;track row.id){<tr><td><b>{{row.customerName}}</b><small>{{row.customerCode}}</small></td><td>{{row.outstandingBalance|currency:'INR':'symbol':'1.2-2'}}</td><td>{{row.followUpDate|date:'mediumDate'}}</td><td>{{row.promisedDate|date:'mediumDate'}}</td><td>{{row.promisedAmount|currency:'INR':'symbol':'1.2-2'}}</td><td><span class="status" [class.low]="row.status==='Open'">{{row.status}}</span></td><td>{{row.note||'—'}}</td><td class="actions"><button (click)="openEdit(row)">Edit</button></td></tr>}@empty{<tr><td colspan="8" class="empty">No payment follow-ups found.</td></tr>}
+</tbody></table></div></section>
+@if(formOpen){<div class="inv-backdrop" (click)="formOpen=false"><section class="inv-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()"><header><div><span class="eyebrow">PAYMENT FOLLOW-UP</span><h2>{{editing?'Update follow-up':'Add follow-up'}}</h2></div><button class="icon-button" (click)="formOpen=false">×</button></header><form [formGroup]="form" (ngSubmit)="save()"><div class="inv-form-grid">
+<label>Dealer / customer<select formControlName="customerId">@for(c of customers;track c['id']){<option [ngValue]="$any(c['id'])">{{c['businessName']||c['name']}} · {{c['category']}}</option>}</select></label>
+<label>Follow-up date<input type="date" formControlName="followUpDate"></label>
+<label>Promised date<input type="date" formControlName="promisedDate"></label>
+<label>Promised amount<input type="number" min="0" step="0.01" formControlName="promisedAmount"></label>
+<label>Status<select formControlName="status"><option>Open</option><option>Done</option></select></label>
+<label class="wide">Note<input formControlName="note" maxlength="500" placeholder="Contact result or collection plan"></label>
+</div><footer><button type="button" class="secondary" (click)="formOpen=false">Cancel</button><button class="primary" [disabled]="form.invalid">Save follow-up</button></footer></form></section></div>}
