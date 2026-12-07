@@ -60,6 +60,8 @@ export const routes: Routes = [
     { path: 'notifications', loadComponent: () => import('./pages/finance/notifications').then(m => m.NotificationsPage) },
     { path: 'backup-audit', loadComponent: () => import('./pages/finance/backup-audit').then(m => m.BackupAuditPage) },
     { path: 'reports', loadComponent: () => import('./pages/finance/reports').then(m => m.ReportsPage) },
+    { path: 'cash-book', loadComponent: () => import('./pages/finance/cash-bank').then(m => m.CashBankPage) },
+    { path: 'bank-book', loadComponent: () => import('./pages/finance/cash-bank').then(m => m.CashBankPage) },
     { path: 'attendance', loadComponent: () => import('./pages/finance/workforce').then(m => m.WorkforcePage) },
     { path: 'worker-payments', loadComponent: () => import('./pages/finance/workforce').then(m => m.WorkforcePage) },
     { path: 'gst', loadComponent: () => import('./pages/finance/gst').then(m => m.GstReportPage) },

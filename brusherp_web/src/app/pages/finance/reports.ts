@@ -5,6 +5,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SalesInvoice, SalesService } from '../../core/services/sales.service';
 import { PurchaseInvoice, PurchasingService } from '../../core/services/purchasing.service';
 import { InventoryService, StockRow } from '../../core/services/inventory.service';
+import { ManufacturingService, ProductionEntry, QualityInspection } from '../../core/services/manufacturing.service';
 
 @Component({
   selector:'app-reports',
@@ -19,6 +20,9 @@ export class ReportsPage implements OnInit {
   purchases:PurchaseInvoice[]=[];
   rawStock:StockRow[]=[];
   finishedStock:StockRow[]=[];
+  production:ProductionEntry[]=[];
+  quality:QualityInspection[]=[];
+  selectedFamily='Sales';
   error='';
   readonly form:FormGroup;
 
@@ -26,7 +30,8 @@ export class ReportsPage implements OnInit {
     fb:FormBuilder,
     private readonly salesApi:SalesService,
     private readonly purchaseApi:PurchasingService,
-    private readonly inventoryApi:InventoryService
+    private readonly inventoryApi:InventoryService,
+    private readonly manufacturingApi:ManufacturingService
   ){
     this.form=fb.nonNullable.group({fromDate:[''],toDate:['']});
   }
@@ -39,6 +44,8 @@ export class ReportsPage implements OnInit {
     this.purchaseApi.invoices(request).subscribe({next:r=>this.purchases=r.data??[],error:e=>this.error=e?.error?.message??'Could not load purchases.'});
     this.inventoryApi.rawStock(request).subscribe({next:r=>this.rawStock=r.data??[],error:e=>this.error=e?.error?.message??'Could not load raw stock.'});
     this.inventoryApi.finishedGoodsStock(request).subscribe({next:r=>this.finishedStock=r.data??[],error:e=>this.error=e?.error?.message??'Could not load finished stock.'});
+    this.manufacturingApi.productionEntries(request).subscribe({next:r=>this.production=r.data??[]});
+    this.manufacturingApi.qualityInspections(request).subscribe({next:r=>this.quality=r.data??[]});
   }
 
   filteredSales():SalesInvoice[]{
@@ -65,6 +72,21 @@ export class ReportsPage implements OnInit {
     const rows=this.filteredPurchases();
     this.downloadCsv('purchase-report.csv',['Invoice','Date','Supplier','Billed qty','Taxable','GST','Total','Paid','Balance'],
       rows.map(r=>[r.invoiceNumber,r.invoiceDate,r.supplierName,r.billedQuantity,r.taxableAmount,r.taxAmount,r.totalAmount,r.paidAmount,r.balance]));
+  }
+  exportStockCsv():void{
+    this.downloadCsv('stock-valuation-report.csv',['Type','Code','Name','On hand','Reserved','Available','Damaged','Minimum'],
+      [
+        ...this.rawStock.map(r=>['Raw',r.code,r.name,r.onHandQuantity,'',r.onHandQuantity,r.damagedQuantity,r.minimumStock]),
+        ...this.finishedStock.map(r=>['Finished',r.code,r.name,r.onHandQuantity,r.reservedQuantity??0,r.availableQuantity??0,r.damagedQuantity,r.minimumStock])
+      ]);
+  }
+  exportProductionCsv():void{
+    this.downloadCsv('production-report.csv',['Production order','Date','Product','Produced','Accepted','Wastage','Labour','Worker'],
+      this.production.map(r=>[r.productionOrderId,r.entryDate,r.productName,r.producedQuantity,r.acceptedQuantity,r.wastageQuantity,r.labourCharges,r.workerName??'']));
+  }
+  exportQualityCsv():void{
+    this.downloadCsv('quality-rejection-report.csv',['Production order','Date','Inspector','Inspected','Passed','Rework','Rejected'],
+      this.quality.map(r=>[r.productionOrderId,r.inspectionDate,r.inspector,r.inspectedQuantity,r.passedQuantity,r.reworkQuantity,r.rejectedQuantity]));
   }
   print():void{window.print();}
 

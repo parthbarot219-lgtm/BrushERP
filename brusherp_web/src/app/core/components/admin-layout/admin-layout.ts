@@ -51,7 +51,7 @@ export class AdminLayout {
       { name: 'Dealer Portal', path: '/dealer-portal' }
     ] },
     { name: 'Finance & Reports', icon: '₹', links: [
-      { name: 'Vouchers & Ledgers', path: '/vouchers' }, { name: 'Trial Balance', path: '/trial-balance' }, { name: 'Financial Statements', path: '/financial-statements' }, { name: 'GST', path: '/gst' }, { name: 'GST Maintenance', path: '/gst-maintenance' },
+      { name: 'Vouchers & Ledgers', path: '/vouchers' }, { name: 'Trial Balance', path: '/trial-balance' }, { name: 'Cash Book', path: '/cash-book' }, { name: 'Bank Book', path: '/bank-book' }, { name: 'Financial Statements', path: '/financial-statements' }, { name: 'GST', path: '/gst' }, { name: 'GST Maintenance', path: '/gst-maintenance' },
       { name: 'Expenses', path: '/expenses' }, { name: 'Reports', path: '/reports' },
       { name: 'Users & Roles', path: '/users-roles' }, { name: 'Notifications', path: '/notifications' }, { name: 'Backup & Audit', path: '/backup-audit' }
     ] }

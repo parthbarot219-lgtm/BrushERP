@@ -30,6 +30,15 @@
   - Validation: Angular build PASS (existing SCSS budget warning)
   - Validation: Angular tests unchanged: 1 existing `app.spec.ts` title failure
   - Smoke: sales, POS, workforce, BOM, material issue, QC, packaging and sales-return routes - 200
-- [ ] Phase 3 - dashboard, reports, print/export, notifications
+- [x] Phase 3 - dashboard, reports, print/export, notifications
+  - [x] Dashboard HTML KPIs expanded for sales, stock, pending work, outstanding, expenses, profit and cash/bank
+  - [x] Consolidated reports expanded with stock, production and quality CSV exports
+  - [x] Cash Book and Bank Book routes added
+  - [x] Invoice, delivery challan and report print actions retained/added
+  - [x] Notification categories expanded and generate procedure migration updated
+  - Validation: .NET build PASS (0 warnings, 0 errors)
+  - Validation: Angular build PASS (existing SCSS budget warning)
+  - Validation: Angular tests unchanged: 1 existing `app.spec.ts` title failure
+  - Smoke: dashboard, reports, cash/bank books, notifications, invoices, dispatch, statements and job cards - 200
 - [ ] Phase 4 - field/status/action/language parity
 - [ ] Final implementation report

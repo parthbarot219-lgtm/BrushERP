@@ -20,5 +20,6 @@ export class SalesInvoicePage implements OnInit {
  selectedOrder():SalesOrder|undefined{return this.orders.find(o=>o.id===Number(this.form.controls['salesOrderId'].value));}
  orderChanged():void{const o=this.selectedOrder();if(o)this.form.controls['quantity'].setValue(Math.min(Number(this.form.controls['quantity'].value||1),o.pendingInvoiceQuantity));}
  save():void{if(this.form.invalid){this.form.markAllAsTouched();return;}const x=this.form.getRawValue(),o=this.selectedOrder();if(!o||Number(x.quantity)>o.pendingInvoiceQuantity){this.error='Invoice quantity exceeds this order’s remaining uninvoiced quantity.';return;}this.api.createInvoice({invoiceDate:x.invoiceDate,salesOrderId:Number(x.salesOrderId),branchId:Number(x.branchId),quantity:Number(x.quantity),receivableAccountId:Number(x.receivableAccountId),salesAccountId:Number(x.salesAccountId),taxAccountId:Number(x.taxAccountId),billingAddress:x.billingAddress,shippingAddress:x.shippingAddress}).subscribe({next:r=>{this.notice=r.message;this.formOpen=false;this.load();},error:e=>this.error=e?.error?.message??'Invoice could not be created.'});}
+ print():void{window.print();}
  private today():string{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 }
