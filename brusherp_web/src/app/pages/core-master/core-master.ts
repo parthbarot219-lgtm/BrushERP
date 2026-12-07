@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
 import { CORE_MASTERS, CoreMasterDefinition, MasterField } from '../../core/domain-classes/core-masters';
 import { ConfirmationService } from '../../core/services/confirmation.service';
-import { CoreMasterService, MasterRow } from '../../core/services/core-master.service';
+import { BrushERPRole, CoreMasterService, MasterRow, RolePermissionRow, RolePresetRow } from '../../core/services/core-master.service';
 import { HasPermissionDirective } from '../../core/directives/has-permission.directive';
 
 @Component({ selector: 'app-core-master', standalone: true, imports: [FormsModule, ReactiveFormsModule,HasPermissionDirective], templateUrl: './core-master.html', styleUrl: './core-master.scss' })
@@ -24,6 +24,16 @@ export class CoreMasterPage implements OnInit {
   editing = false;
   error = '';
   notice = '';
+  tab:'users'|'roles'='users';
+  roles:BrushERPRole[]=[];
+  rolePermissions:RolePermissionRow[]=[];
+  rolePresets:RolePresetRow[]=[];
+  selectedRole:BrushERPRole|null=null;
+  presetName='Sales Team';
+  roleName='';
+  roleActive=true;
+  roleModules:RolePermissionRow[]=[];
+  userRolePermissions:RolePermissionRow[]=[];
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -36,6 +46,7 @@ export class CoreMasterPage implements OnInit {
     this.definition = CORE_MASTERS[entity];
     this.resetForm();
     this.load();
+    if(entity==='app-user')this.loadRoles();
   }
 
   load(): void {
@@ -47,15 +58,27 @@ export class CoreMasterPage implements OnInit {
     });
   }
 
-  openNew(): void { this.selectedId = undefined; this.editing = true; this.error = ''; this.resetForm(); }
-  openEdit(row: MasterRow): void { this.selectedId = row.id; this.editing = true; this.error = ''; this.resetForm(row); }
+  openNew(): void { this.selectedId = undefined; this.editing = true; this.error = ''; this.resetForm(); if(this.definition.entity==='app-user')this.userRoleChanged(); }
+  openEdit(row: MasterRow): void { this.selectedId = row.id; this.editing = true; this.error = ''; this.resetForm(row); if(this.definition.entity==='app-user')this.userRoleChanged(); }
   closeEditor(): void { this.editing = false; this.selectedId = undefined; }
 
   save(): void {
     if (this.form.invalid || this.saving) { this.form.markAllAsTouched(); return; }
+    if(this.definition.entity==='app-user'){
+      const values=this.form.getRawValue() as Record<string,unknown>;
+      const current=JSON.parse(localStorage.getItem('brusherp-user')||'{}') as {username?:string;role?:string};
+      if(String(values['username']??'')===current.username&&String(values['role']??'')!==current.role){
+        void this.confirmations.confirm('Warning: changing the currently logged-in user role may reduce access immediately. Continue?').then(ok=>{if(ok)this.submitSave(values);});
+        return;
+      }
+      this.submitSave(values);return;
+    }
+    const values=this.form.getRawValue() as Record<string,unknown>;
+    this.submitSave(values);
+  }
+  private submitSave(values:Record<string,unknown>):void{
     this.saving = true;
     this.error = '';
-    const values = this.form.getRawValue() as Record<string, unknown>;
     const action = this.selectedId ? this.masters.update(this.definition.entity, this.selectedId, values) : this.masters.insert(this.definition.entity, values);
     action.subscribe({
       next: result => { this.saving = false; this.notice = result.message; this.closeEditor(); this.load(); },
@@ -72,6 +95,106 @@ export class CoreMasterPage implements OnInit {
       });
     });
   }
+
+  setTab(tab:'users'|'roles'):void{this.tab=tab;if(tab==='roles')this.loadRoles();}
+  loadRoles():void{
+    this.masters.roles().subscribe({next:r=>{this.roles=r.data??[];const roleField=this.definition.fields.find(f=>f.key==='role');if(roleField)roleField.options=this.roles.filter(x=>x.isActive).map(x=>x.name);if(this.roles.length&&!this.selectedRole)this.selectRole(this.roles[0]);},error:e=>this.error=e?.error?.message??'Could not load roles.'});
+    this.masters.rolePresets().subscribe({next:r=>this.rolePresets=r.data??[],error:e=>this.error=e?.error?.message??'Could not load role presets.'});
+  }
+  selectRole(role:BrushERPRole):void{
+    this.selectedRole=role;this.roleName=role.name;this.roleActive=role.isActive;
+    this.masters.rolePermissions(role.id).subscribe({next:r=>{
+      const rows=r.data??[];
+      this.rolePermissions=rows.map(p=>role.isAdmin?{...p,canView:true,canAdd:true,canEdit:true,canDelete:true,canPrint:true,canExport:true}:p);
+      this.roleModules=this.groupedModules(this.rolePermissions);
+    },error:e=>this.error=e?.error?.message??'Could not load role permissions.'});
+  }
+  createRole():void{
+    if(!this.roleName.trim()){this.error='Role name is required.';return;}
+    this.masters.createRole(this.roleName.trim()).subscribe({next:r=>{this.notice=r.message;this.loadRoles();},error:e=>this.error=e?.error?.message??'Role could not be created.'});
+  }
+  updateRole():void{
+    if(!this.selectedRole||this.selectedRole.isAdmin)return;
+    const current=JSON.parse(localStorage.getItem('brusherp-user')||'{}') as {role?:string};
+    if((current.role===this.selectedRole.name&&!this.roleActive)||current.role===this.selectedRole.name&&this.roleName.trim()!==this.selectedRole.name){
+      void this.confirmations.confirm('Warning: this role is used by the currently logged-in user. Updating it may reduce access. Continue?').then(ok=>{if(ok)this.submitRoleUpdate();});
+      return;
+    }
+    this.submitRoleUpdate();
+  }
+  private submitRoleUpdate():void{
+    if(!this.selectedRole)return;
+    this.masters.updateRole(this.selectedRole.id,this.roleName.trim(),this.roleActive).subscribe({next:r=>{this.notice=r.message;this.loadRoles();},error:e=>this.error=e?.error?.message??'Role could not be updated.'});
+  }
+  saveRolePermissions():void{
+    if(!this.selectedRole||this.selectedRole.isAdmin)return;
+    const current=JSON.parse(localStorage.getItem('brusherp-user')||'{}') as {role?:string};
+    const removesUsersRole=!!(current.role===this.selectedRole.name)&&!this.roleModules.find(p=>p.moduleKey==='users-roles')?.canView;
+    if(removesUsersRole){
+      void this.confirmations.confirm('Warning: removing Users & Roles access from your current role may lock you out of this screen. Continue?').then(ok=>{if(ok)this.submitRolePermissions();});
+      return;
+    }
+    this.submitRolePermissions();
+  }
+  private submitRolePermissions():void{
+    if(!this.selectedRole)return;
+    this.masters.saveRolePermissions(this.selectedRole.id,this.roleModules).subscribe({next:r=>{this.notice=r.message;this.selectRole(this.selectedRole!);},error:e=>this.error=e?.error?.message??'Role permissions could not be saved.'});
+  }
+  applyPreset():void{
+    if(!this.selectedRole||this.selectedRole.isAdmin)return;
+    if(this.presetName==='Admin'){
+      for(const p of this.roleModules)Object.assign(p,{canView:true,canAdd:true,canEdit:true,canDelete:true,canPrint:true,canExport:true});
+      return;
+    }
+    for(const p of this.roleModules)Object.assign(p,{canView:false,canAdd:false,canEdit:false,canDelete:false,canPrint:false,canExport:false});
+    for(const preset of this.rolePresets.filter(p=>p.presetName===this.presetName)){
+      const row=this.roleModules.find(p=>p.moduleKey===preset.moduleKey);
+      if(row)Object.assign(row,{canView:preset.canView,canAdd:preset.canAdd,canEdit:preset.canEdit,canDelete:preset.canDelete,canPrint:preset.canPrint,canExport:preset.canExport});
+    }
+  }
+  toggleView(row:RolePermissionRow):void{if(!row.canView)Object.assign(row,{canAdd:false,canEdit:false,canDelete:false,canPrint:false,canExport:false});}
+  toggleAction(row:RolePermissionRow,action:'canAdd'|'canEdit'|'canDelete'|'canPrint'|'canExport'):void{if(row[action])row.canView=true;}
+  selectAllRow(row:RolePermissionRow):void{
+    const all=row.canView&&row.canAdd&&row.canEdit&&row.canDelete&&row.canPrint&&row.canExport;
+    Object.assign(row,{canView:!all,canAdd:!all,canEdit:!all,canDelete:!all,canPrint:!all,canExport:!all});
+  }
+  selectAllGroup(group:string):void{
+    const rows=this.roleModules.filter(p=>this.moduleGroup(p.moduleKey)===group);
+    const all=rows.every(p=>p.canView&&p.canAdd&&p.canEdit&&p.canDelete&&p.canPrint&&p.canExport);
+    for(const p of rows)Object.assign(p,{canView:!all,canAdd:!all,canEdit:!all,canDelete:!all,canPrint:!all,canExport:!all});
+  }
+  selectAllRole():void{
+    const all=this.roleModules.every(p=>p.canView&&p.canAdd&&p.canEdit&&p.canDelete&&p.canPrint&&p.canExport);
+    for(const p of this.roleModules)Object.assign(p,{canView:!all,canAdd:!all,canEdit:!all,canDelete:!all,canPrint:!all,canExport:!all});
+  }
+  roleAllowedSummary():string{const count=this.roleModules.filter(p=>p.canView).length;return `${count} module${count===1?'':'s'} allowed`;}
+  userRoleChanged():void{
+    const name=String(this.form.controls['role']?.value??'');
+    const role=this.roles.find(r=>r.name===name);
+    if(!role){this.userRolePermissions=[];return;}
+    this.masters.rolePermissions(role.id).subscribe({next:r=>this.userRolePermissions=r.data??[],error:()=>this.userRolePermissions=[]});
+  }
+  userRoleSummary():string{
+    const name=String(this.form.controls['role']?.value??'');
+    const count=this.userRolePermissions.filter(p=>p.canView).length;
+    return name?`${name}: ${count} module${count===1?'':'s'} allowed`: 'Select a role';
+  }
+  roleFieldValueChanged():void{}
+  groupedModules(rows:RolePermissionRow[]):RolePermissionRow[]{return rows.filter(p=>p.moduleKey).sort((a,b)=>this.moduleGroup(a.moduleKey).localeCompare(this.moduleGroup(b.moduleKey))||a.moduleKey.localeCompare(b.moduleKey));}
+  groups():string[]{return ['Master','Purchase','Stock','Production','Packaging','Workers','Sales','Accounts & GST','Reports','Admin'];}
+  moduleGroup(key:string):string{
+    if(['company','raw-material-master','finished-product-master','suppliers','dealers-customers','workers','chart-of-accounts','dealer-price-list'].includes(key))return 'Master';
+    if(['purchase-requisition','purchase','grn','purchase-invoice','purchase-return','supplier-payment'].includes(key))return 'Purchase';
+    if(['raw-material-stock','physical-verification','finished-goods','barcodes','barcode-management'].includes(key))return 'Stock';
+    if(['bom','production','job-cards','material-issue','production-entry','quality-control','quality-checkpoint','rework'].includes(key))return 'Production';
+    if(['packaging-configuration','packaging-bom','packing-entry'].includes(key))return 'Packaging';
+    if(['attendance','worker-payments'].includes(key))return 'Workers';
+    if(['sales-quotation','sales-order','sales-invoice','pos','dispatch','delivery-challan','receipt','sales-return','payment-follow-up','dealer-portal'].includes(key))return 'Sales';
+    if(['vouchers','ledger','trial-balance','cash-book','bank-book','financial-statements','expenses','gst','gst-maintenance'].includes(key))return 'Accounts & GST';
+    if(['reports','notifications','backup-audit'].includes(key))return 'Reports';
+    return 'Admin';
+  }
+  modulesInGroup(group:string):RolePermissionRow[]{return this.roleModules.filter(p=>this.moduleGroup(p.moduleKey)===group);}
 
   display(row: MasterRow, key: string): string {
     const value = row[key];

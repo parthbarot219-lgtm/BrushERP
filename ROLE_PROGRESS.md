@@ -92,5 +92,13 @@
   - Validation: .NET build PASS (0 warnings, 0 errors)
   - Validation: Angular build PASS (existing SCSS budget warning)
   - Validation: Angular tests unchanged: 1 existing `app.spec.ts` title failure
-- [ ] Step 3 - Roles matrix/presets in Users & Roles
+- [x] Step 3 - Roles matrix/presets in Users & Roles
+  - Users & Roles now has Users and Roles tabs
+  - Added role list/create/update/active controls and Admin read-only matrix
+  - Added grouped module matrix with View/Add/Edit/Delete/Print/Export and select-all controls
+  - Added preset application for Sales, Accounts, Store, Purchase, Production and Worker
+  - Added dynamic active-role dropdown and role-module summary in user form
+  - Validation: Angular build PASS (existing SCSS budget warning)
+  - Validation: Angular tests unchanged: 1 existing `app.spec.ts` title failure
+  - Smoke: `/users-roles`, dashboard, sales, reports and master routes - 200
 - [ ] Step 4 - final build, smoke checks and report
