@@ -108,3 +108,52 @@ public sealed class FinancialStatementRequest:BaseListRequest
  [Range(typeof(DateTime),"1900-01-01","2100-12-31")] public DateTime? FromDate { get; init; }
  [Range(typeof(DateTime),"1900-01-01","2100-12-31")] public DateTime? ToDate { get; init; }
 }
+
+public sealed class GstRegistrationListRequest:BaseListRequest { }
+public sealed class GstRegistrationInsertRequest
+{
+ [Required,StringLength(30)] public string Gstin { get; init; }="";
+ [Required,StringLength(160)] public string LegalName { get; init; }="";
+ [StringLength(160)] public string? TradeName { get; init; }
+ [Required,StringLength(80)] public string State { get; init; }="";
+ [Required,StringLength(20)] public string RegistrationType { get; init; }="Regular";
+ [Range(typeof(DateTime),"1900-01-01","2100-12-31")] public DateTime RegistrationDate { get; init; }
+ [Required,StringLength(20)] public string FilingFrequency { get; init; }="Monthly";
+ [StringLength(500)] public string? Address { get; init; }
+ [Required,StringLength(12)] public string Status { get; init; }="Active";
+}
+
+public sealed class GstRateListRequest:BaseListRequest { }
+public sealed class GstRateInsertRequest
+{
+ [Range(typeof(decimal),"0","100")] public decimal Rate { get; init; }
+ [Required,StringLength(160)] public string Description { get; init; }="";
+ [Required,StringLength(12)] public string Status { get; init; }="Active";
+}
+
+public sealed class HsnMasterListRequest:BaseListRequest { }
+public sealed class HsnMasterInsertRequest
+{
+ [Required,StringLength(20)] public string Hsn { get; init; }="";
+ [Required,StringLength(160)] public string Description { get; init; }="";
+ [Range(typeof(decimal),"0","100")] public decimal GstRate { get; init; }
+ [Required,StringLength(20)] public string Uqc { get; init; }="";
+}
+
+public sealed class OtherGstEntryListRequest:BaseListRequest { }
+public sealed class OtherGstEntryInsertRequest
+{
+ [Range(typeof(DateTime),"1900-01-01","2100-12-31")] public DateTime EntryDate { get; init; }
+ [Required,StringLength(10)] public string EntryType { get; init; }="Output";
+ [StringLength(160)] public string? Party { get; init; }
+ [StringLength(30)] public string? Gstin { get; init; }
+ [Range(typeof(decimal),"0","999999999999999")] public decimal Taxable { get; init; }
+ [Range(typeof(decimal),"0","100")] public decimal GstPct { get; init; }
+ [Required,StringLength(20)] public string TaxType { get; init; }="CGST+SGST";
+ [StringLength(500)] public string? Remarks { get; init; }
+}
+
+public sealed class VoucherReverseRequest
+{
+ [Range(1,long.MaxValue)] public long Id { get; init; }
+}

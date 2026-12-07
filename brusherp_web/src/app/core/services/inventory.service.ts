@@ -25,6 +25,8 @@ export interface PhysicalVerification {
 export interface RawMovementInput { materialId: number; movementDate: string; movementType: string; quantity: number; rate: number; reference: string; fromLocation: string; toLocation: string; remarks: string }
 export interface PhysicalVerificationInput { verificationDate: string; materialId: number; countedQuantity: number; remarks: string }
 export interface FinishedMovementInput { productId: number; movementDate: string; movementType: string; quantity: number; condition: string; reference: string; barcode: string; remarks: string }
+export interface BarcodeScanLog { id:number; scanDate:string; productId:number|null; barcode:string; action:string; quantity:number; reference:string|null; userId:number|null }
+export interface BarcodeRegister { id:number; kind:string; item:string; barcode:string; remarks:string|null; createdAt:string }
 
 @Injectable({ providedIn: 'root' })
 export class InventoryService {
@@ -46,4 +48,8 @@ export class InventoryService {
   finishedGoodsMovements(request: PageRequest & { productId?: number }) { return this.http.post<InventoryPage<FinishedMovement>>(this.url('finished-goods-movements/list'), request); }
   postFinishedGoodsMovement(value: FinishedMovementInput) { return this.http.post<ApiResponse<unknown>>(this.url('finished-goods-movements'), value); }
   findBarcode(barcode: string) { return this.http.post<ApiResponse<StockRow>>(this.url('barcode'), { barcode }); }
+  barcodeScanLogs(request:PageRequest){return this.http.post<InventoryPage<BarcodeScanLog>>(this.url('barcode-scan-log/list'),request);}
+  createBarcodeScanLog(value:{scanDate:string;productId:number|null;barcode:string;action:string;quantity:number;reference:string|null}){return this.http.post<ApiResponse<unknown>>(this.url('barcode-scan-log'),value);}
+  barcodeRegisters(request:PageRequest){return this.http.post<InventoryPage<BarcodeRegister>>(this.url('barcode-register/list'),request);}
+  createBarcodeRegister(value:{kind:string;item:string;barcode:string;remarks:string|null}){return this.http.post<ApiResponse<unknown>>(this.url('barcode-register'),value);}
 }

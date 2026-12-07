@@ -75,6 +75,7 @@ export class PosBillingPage implements OnInit {
           this.form.controls['productId'].setValue(stock.productId);
           this.productChanged();
         }
+        this.inventory.createBarcodeScanLog({scanDate:this.today(),productId:stock?.productId??null,barcode,action:'Sales billing',quantity:Number(this.form.controls['quantity'].value||0),reference:null}).subscribe();
       },
       error:e=>this.error=e?.error?.message??'Barcode lookup failed.'
     });

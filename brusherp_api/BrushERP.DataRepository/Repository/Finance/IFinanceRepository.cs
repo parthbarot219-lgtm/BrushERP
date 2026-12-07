@@ -25,4 +25,13 @@ public interface IFinanceRepository
  Task<ApiResponse<JsonElement>> CreateBackup(BackupCreateRequest request,long? userId);
  Task<ApiResponse<JsonElement>> GetFinancialStatements(FinancialStatementRequest request);
  Task<ApiResponse<JsonElement>> GenerateNotifications(long? userId);
+ Task<ApiResponse<JsonElement>> GetGstRegistrations(GstRegistrationListRequest request);
+ Task<ApiResponse<JsonElement>> CreateGstRegistration(GstRegistrationInsertRequest request,long? userId);
+ Task<ApiResponse<JsonElement>> GetGstRates(GstRateListRequest request);
+ Task<ApiResponse<JsonElement>> CreateGstRate(GstRateInsertRequest request,long? userId);
+ Task<ApiResponse<JsonElement>> GetHsnMasters(HsnMasterListRequest request);
+ Task<ApiResponse<JsonElement>> CreateHsnMaster(HsnMasterInsertRequest request,long? userId);
+ Task<ApiResponse<JsonElement>> GetOtherGstEntries(OtherGstEntryListRequest request);
+ Task<ApiResponse<JsonElement>> CreateOtherGstEntry(OtherGstEntryInsertRequest request,long? userId);
+ Task<ApiResponse<JsonElement>> ReverseVoucher(VoucherReverseRequest request,long? userId);
 }

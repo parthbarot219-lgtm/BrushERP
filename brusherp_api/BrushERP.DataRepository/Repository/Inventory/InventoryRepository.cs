@@ -86,4 +86,34 @@ public sealed class InventoryRepository : IInventoryRepository
         await db.ExecuteAsync("dbo.USP_FINISHEDGOODS_GETBYBARCODE",p,commandType:CommandType.StoredProcedure); var ok=p.Get<bool>("IsSucceeded");
         return new(p.Get<string>("Message"),(short)(ok?200:404),ReadJson(p.Get<string>("ResultJson")),ErrorCode:ok?0:404);
     }
+
+    public async Task<ApiResponse<JsonElement>> GetBarcodeScanLogs(BarcodeScanLogListRequest r)
+    {
+        await using var db=DBConnection.CreateConnection();
+        var total=await db.ExecuteScalarAsync<long>("SELECT COUNT_BIG(1) FROM dbo.BarcodeScanLog");
+        var rows=await db.QueryAsync<dynamic>("SELECT TOP (@PageSize) Id AS id,ScanDate AS scanDate,ProductId AS productId,Barcode AS barcode,Action AS action,Quantity AS quantity,Reference AS reference,UserId AS userId FROM dbo.BarcodeScanLog WHERE @SearchValue='' OR Barcode LIKE '%'+@SearchValue+'%' OR Action LIKE '%'+@SearchValue+'%' OR Reference LIKE '%'+@SearchValue+'%' ORDER BY ScanDate DESC,Id DESC OFFSET (@PageNo-1)*@PageSize ROWS FETCH NEXT @PageSize ROWS ONLY",new{r.SearchValue,r.PageSize,r.PageNo});
+        return new("Barcode scan logs loaded.",200,ReadJson(JsonSerializer.Serialize(rows)),(int)Math.Ceiling(total/(double)r.PageSize),r.PageSize,r.PageNo,total);
+    }
+
+    public async Task<ApiResponse<JsonElement>> CreateBarcodeScanLog(BarcodeScanLogInsertRequest r,long? userId)
+    {
+        await using var db=DBConnection.CreateConnection();
+        var id=await db.ExecuteScalarAsync<long>("INSERT dbo.BarcodeScanLog(ScanDate,ProductId,Barcode,Action,Quantity,Reference,UserId) OUTPUT INSERTED.Id VALUES(@ScanDate,@ProductId,@Barcode,@Action,@Quantity,@Reference,@UserId);",new{r.ScanDate,r.ProductId,r.Barcode,r.Action,r.Quantity,r.Reference,UserId=userId});
+        return new("Barcode scan logged.",200,NullJson,ReturnId:id);
+    }
+
+    public async Task<ApiResponse<JsonElement>> GetBarcodeRegisters(BarcodeRegisterListRequest r)
+    {
+        await using var db=DBConnection.CreateConnection();
+        var total=await db.ExecuteScalarAsync<long>("SELECT COUNT_BIG(1) FROM dbo.BarcodeRegister");
+        var rows=await db.QueryAsync<dynamic>("SELECT TOP (@PageSize) Id AS id,Kind AS kind,Item AS item,Barcode AS barcode,Remarks AS remarks,CreatedAt AS createdAt FROM dbo.BarcodeRegister WHERE @SearchValue='' OR Item LIKE '%'+@SearchValue+'%' OR Barcode LIKE '%'+@SearchValue+'%' ORDER BY Id DESC OFFSET (@PageNo-1)*@PageSize ROWS FETCH NEXT @PageSize ROWS ONLY",new{r.SearchValue,r.PageSize,r.PageNo});
+        return new("Barcode register loaded.",200,ReadJson(JsonSerializer.Serialize(rows)),(int)Math.Ceiling(total/(double)r.PageSize),r.PageSize,r.PageNo,total);
+    }
+
+    public async Task<ApiResponse<JsonElement>> CreateBarcodeRegister(BarcodeRegisterInsertRequest r,long? userId)
+    {
+        await using var db=DBConnection.CreateConnection();
+        var id=await db.ExecuteScalarAsync<long>("INSERT dbo.BarcodeRegister(Kind,Item,Barcode,Remarks,CreatedBy) OUTPUT INSERTED.Id VALUES(@Kind,@Item,@Barcode,@Remarks,@UserId);",new{r.Kind,r.Item,r.Barcode,r.Remarks,UserId=userId});
+        return new("Barcode registered.",200,NullJson,ReturnId:id);
+    }
 }

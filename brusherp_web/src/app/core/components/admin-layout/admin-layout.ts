@@ -22,7 +22,8 @@ export class AdminLayout {
     ] },
     { name: 'Inventory', icon: '▤', links: [
       { name: 'Raw Material Stock', path: '/raw-material-stock' }, { name: 'Physical Verification', path: '/physical-verification' },
-      { name: 'Finished Goods', path: '/finished-goods' }, { name: 'Barcodes', path: '/barcodes' }
+      { name: 'Finished Goods', path: '/finished-goods' }, { name: 'Barcodes', path: '/barcodes' },
+      { name: 'Barcode Management', path: '/barcode-management' }
     ] },
     { name: 'Purchases', icon: '⇩', links: [
       { name: 'Purchase Requisition', path: '/purchase-requisition' }, { name: 'Purchase Orders', path: '/purchase' },
@@ -50,7 +51,7 @@ export class AdminLayout {
       { name: 'Dealer Portal', path: '/dealer-portal' }
     ] },
     { name: 'Finance & Reports', icon: '₹', links: [
-      { name: 'Vouchers & Ledgers', path: '/vouchers' }, { name: 'Trial Balance', path: '/trial-balance' }, { name: 'Financial Statements', path: '/financial-statements' }, { name: 'GST', path: '/gst' },
+      { name: 'Vouchers & Ledgers', path: '/vouchers' }, { name: 'Trial Balance', path: '/trial-balance' }, { name: 'Financial Statements', path: '/financial-statements' }, { name: 'GST', path: '/gst' }, { name: 'GST Maintenance', path: '/gst-maintenance' },
       { name: 'Expenses', path: '/expenses' }, { name: 'Reports', path: '/reports' },
       { name: 'Users & Roles', path: '/users-roles' }, { name: 'Notifications', path: '/notifications' }, { name: 'Backup & Audit', path: '/backup-audit' }
     ] }

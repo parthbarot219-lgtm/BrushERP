@@ -60,3 +60,25 @@ public sealed class BarcodeLookupRequest
 {
     [Required, StringLength(80)] public string Barcode { get; init; } = "";
 }
+
+public sealed class BarcodeScanLogListRequest : BaseListRequest { }
+
+public sealed class BarcodeScanLogInsertRequest
+{
+    [Range(typeof(DateTime), "1900-01-01", "2100-12-31")] public DateTime ScanDate { get; init; } = DateTime.UtcNow;
+    [Range(1, long.MaxValue)] public long? ProductId { get; init; }
+    [Required, StringLength(80)] public string Barcode { get; init; } = "";
+    [Required, StringLength(30)] public string Action { get; init; } = "Lookup";
+    [Range(typeof(decimal), "0", "999999999999999")] public decimal Quantity { get; init; }
+    [StringLength(120)] public string? Reference { get; init; }
+}
+
+public sealed class BarcodeRegisterListRequest : BaseListRequest { }
+
+public sealed class BarcodeRegisterInsertRequest
+{
+    [Required, StringLength(30)] public string Kind { get; init; } = "Box";
+    [Required, StringLength(160)] public string Item { get; init; } = "";
+    [Required, StringLength(80)] public string Barcode { get; init; } = "";
+    [StringLength(500)] public string? Remarks { get; init; }
+}

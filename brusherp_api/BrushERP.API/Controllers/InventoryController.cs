@@ -74,4 +74,20 @@ public sealed class InventoryController(IInventoryRepository repository) : Contr
     [HttpPost("barcode")]
     public async Task<IActionResult> FindBarcode([FromBody] BarcodeLookupRequest request) =>
         ApiResponseHelper.HandleApiResponse(await repository.FindBarcode(request));
+
+    [HttpPost("barcode-scan-log/list")]
+    public async Task<IActionResult> BarcodeScanLogs([FromBody] BarcodeScanLogListRequest request) =>
+        ApiResponseHelper.HandleApiResponse(await repository.GetBarcodeScanLogs(request));
+
+    [HttpPost("barcode-scan-log")]
+    public async Task<IActionResult> CreateBarcodeScanLog([FromBody] BarcodeScanLogInsertRequest request) =>
+        ApiResponseHelper.HandleApiResponse(await repository.CreateBarcodeScanLog(request,UserId));
+
+    [HttpPost("barcode-register/list")]
+    public async Task<IActionResult> BarcodeRegisters([FromBody] BarcodeRegisterListRequest request) =>
+        ApiResponseHelper.HandleApiResponse(await repository.GetBarcodeRegisters(request));
+
+    [HttpPost("barcode-register")]
+    public async Task<IActionResult> CreateBarcodeRegister([FromBody] BarcodeRegisterInsertRequest request) =>
+        ApiResponseHelper.HandleApiResponse(await repository.CreateBarcodeRegister(request,UserId));
 }

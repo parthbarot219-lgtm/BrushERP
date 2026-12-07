@@ -20,5 +20,10 @@ export class FinancePage implements OnInit {
  partyChanged():void{this.form.controls['partyId'].setValue(Number(this.formParties()[0]?.['id']??0));}
  ledgerPartyChanged():void{this.ledgerForm.controls['partyId'].setValue(Number(this.parties()[0]?.['id']??0));this.ledger=null;}
  save():void{if(this.form.invalid){this.form.markAllAsTouched();return;}const x=this.form.getRawValue();if(Number(x.debitAccountId)===Number(x.creditAccountId)){this.error='Choose different debit and credit accounts.';return;}const has=x.partyType!=='None';this.api.createVoucher({voucherDate:x.voucherDate,voucherType:x.voucherType,debitAccountId:Number(x.debitAccountId),creditAccountId:Number(x.creditAccountId),amount:Number(x.amount),partyType:has?x.partyType:null,partyId:has?Number(x.partyId):null,partySide:has?x.partySide:null,narration:x.narration,reference:x.reference}).subscribe({next:r=>{this.notice=r.message;this.formOpen=false;this.loadVouchers();},error:e=>this.error=e?.error?.message??'Voucher could not be posted.'});}
+ reverse(v:AccountingVoucher):void{
+  if(v.isReversed){this.error='This voucher is already reversed.';return;}
+  if(!window.confirm(`Reverse voucher ${v.voucherNumber}? This creates an opposite linked voucher and does not delete the original.`))return;
+  this.api.reverseVoucher(v.id).subscribe({next:r=>{this.notice=r.message;this.loadVouchers();},error:e=>this.error=e?.error?.message??'Voucher could not be reversed.'});
+ }
  private today():string{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 }

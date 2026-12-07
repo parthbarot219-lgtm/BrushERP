@@ -6,13 +6,17 @@
   - Angular tests: 1 existing failure in `src/app/app.spec.ts` (`h1` text expectation)
   - Lint: unavailable (no npm lint script/config)
   - Smoke routes: `/`, `/dashboard`, `/purchasing`, `/manufacturing`, `/sales`, `/finance`, `/inventory`, `/masters`, `/dispatch`, `/pos` - 200
-- [ ] Phase 1 - missing pages/modules
-  - [ ] Barcode Scan Log
-  - [ ] GST management screens
-  - [ ] Barcode Management register
-  - [ ] Delivery challan route
-  - [ ] Voucher reversal
-  - [ ] Backup restore
+- [x] Phase 1 - missing pages/modules
+  - [x] Barcode Scan Log - frontend/API/migration added; auto-log barcode lookup/POS
+  - [x] GST management screens - registration/rate/HSN/other entry screens and API/migration added
+  - [x] Barcode Management register - register and print-label UI/API/migration added
+  - [x] Delivery challan route - `/delivery-challan` redirects to `/dispatch`
+  - [x] Voucher reversal - opposite linked voucher API/UI/migration added
+  - [x] Backup restore - intentionally skipped safely; restore validation retained, exact SQL Server work in BACKEND_TODO
+  - Validation: .NET build PASS (0 warnings, 0 errors)
+  - Validation: Angular build PASS (existing SCSS budget warning)
+  - Validation: Angular tests unchanged: 1 existing `app.spec.ts` title failure
+  - Smoke: `/dashboard`, `/barcode-management`, `/barcode-scan-log`, `/gst-maintenance`, `/delivery-challan`, `/dispatch`, `/vouchers`, `/backup-audit` - 200
 - [ ] Phase 2 - server business logic and linking
 - [ ] Phase 3 - dashboard, reports, print/export, notifications
 - [ ] Phase 4 - field/status/action/language parity

@@ -4,7 +4,7 @@ import { APIURL } from '../consts/api-consts';
 import { ApiResponse } from './raw-material.service';
 import { PageRequest } from './inventory.service';
 
-export interface AccountingVoucher { id:number; voucherNumber:string; voucherDate:string; voucherType:string; debitAccountId:number; debitAccountCode:string; debitAccountName:string; creditAccountId:number; creditAccountCode:string; creditAccountName:string; amount:number; partyType:string|null; partyId:number|null; partyName:string|null; partySide:string|null; narration:string; reference:string|null; sourceComponent:string|null }
+export interface AccountingVoucher { id:number; voucherNumber:string; voucherDate:string; voucherType:string; debitAccountId:number; debitAccountCode:string; debitAccountName:string; creditAccountId:number; creditAccountCode:string; creditAccountName:string; amount:number; partyType:string|null; partyId:number|null; partyName:string|null; partySide:string|null; narration:string; reference:string|null; sourceComponent:string|null; isReversed?:boolean; reversalVoucherId?:number|null; originalVoucherId?:number|null }
 export interface PartyLedgerEntry { transactionDate:string; reference:string; description:string; debit:number; credit:number; balance:number; balanceSide:string }
 export interface PartyLedger { partyType:string; partyId:number; partyName:string; openingBalance:number; openingSide:string; entries:PartyLedgerEntry[] }
 export interface Expense { id:number; expenseNumber:string; expenseDate:string; category:string; paymentMode:string; amount:number; note:string|null; expenseAccountId:number|null; expenseAccountCode:string|null; expenseAccountName:string|null; paymentAccountId:number|null; paymentAccountCode:string|null; paymentAccountName:string|null; voucherNumber:string|null; createdAt:string }
@@ -19,6 +19,10 @@ export interface AuditLogEntry { id:number; userId:number|null; module:string; r
 export interface BackupRecord { id:number; backupName:string; backupType:string; recordCount:number; manifestJson:string; createdAt:string }
 export interface FinancialStatementLine { code:string; name:string; accountGroup:string; category:string; amount:number }
 export interface FinancialStatement { reportType:string; fromDate:string|null; toDate:string|null; asOfDate:string|null; lines:FinancialStatementLine[]; totals:{income?:number;expenses?:number;netProfit?:number;assets?:number;liabilities?:number;capital?:number;retainedEarnings?:number;liabilitiesAndCapital?:number;difference?:number;operatingActivity?:number;investingActivity?:number;financingActivity?:number;netCashFlow?:number} }
+export interface GstRegistration { id:number; gstin:string; legalName:string; tradeName:string|null; state:string; registrationType:string; registrationDate:string; filingFrequency:string; address:string|null; status:string }
+export interface GstRateRow { id:number; rate:number; description:string; status:string }
+export interface HsnRow { id:number; hsn:string; description:string; gstRate:number; uqc:string }
+export interface OtherGstEntry { id:number; entryDate:string; entryType:string; party:string|null; gstin:string|null; taxable:number; gstPct:number; taxType:string; remarks:string|null }
 
 @Injectable({providedIn:'root'})
 export class FinanceService {
@@ -43,4 +47,13 @@ export class FinanceService {
  backups(request:PageRequest){return this.http.post<ApiResponse<BackupRecord[]>>(this.url('backups/list'),request);}
  createBackup(value:{backupName:string;backupType:string;recordCount:number;manifestJson:string}){return this.http.post<ApiResponse<unknown>>(this.url('backups'),value);}
  financialStatements(request:PageRequest&{reportType:string;fromDate:string|null;toDate:string|null}){return this.http.post<ApiResponse<FinancialStatement>>(this.url('financial-statements'),request);}
+ gstRegistrations(request:PageRequest){return this.http.post<ApiResponse<GstRegistration[]>>(this.url('gst/registrations/list'),request);}
+ createGstRegistration(value:{gstin:string;legalName:string;tradeName:string|null;state:string;registrationType:string;registrationDate:string;filingFrequency:string;address:string|null;status:string}){return this.http.post<ApiResponse<unknown>>(this.url('gst/registrations'),value);}
+ gstRates(request:PageRequest){return this.http.post<ApiResponse<GstRateRow[]>>(this.url('gst/rates/list'),request);}
+ createGstRate(value:{rate:number;description:string;status:string}){return this.http.post<ApiResponse<unknown>>(this.url('gst/rates'),value);}
+ hsnMasters(request:PageRequest){return this.http.post<ApiResponse<HsnRow[]>>(this.url('gst/hsn/list'),request);}
+ createHsnMaster(value:{hsn:string;description:string;gstRate:number;uqc:string}){return this.http.post<ApiResponse<unknown>>(this.url('gst/hsn'),value);}
+ otherGstEntries(request:PageRequest){return this.http.post<ApiResponse<OtherGstEntry[]>>(this.url('gst/other/list'),request);}
+ createOtherGstEntry(value:{entryDate:string;entryType:string;party:string|null;gstin:string|null;taxable:number;gstPct:number;taxType:string;remarks:string|null}){return this.http.post<ApiResponse<unknown>>(this.url('gst/other'),value);}
+ reverseVoucher(id:number){return this.http.post<ApiResponse<unknown>>(this.url(`vouchers/${id}/reverse`),{});}
 }

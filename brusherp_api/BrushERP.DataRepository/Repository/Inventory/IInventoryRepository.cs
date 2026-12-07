@@ -22,4 +22,8 @@ public interface IInventoryRepository
     Task<ApiResponse<JsonElement>> PostFinishedGoodsMovement(FinishedGoodsMovementInsertRequest request, long? userId);
     Task<ApiResponse<JsonElement>> GetFinishedGoodsStock(BaseListRequest request);
     Task<ApiResponse<JsonElement>> FindBarcode(BarcodeLookupRequest request);
+    Task<ApiResponse<JsonElement>> GetBarcodeScanLogs(BarcodeScanLogListRequest request);
+    Task<ApiResponse<JsonElement>> CreateBarcodeScanLog(BarcodeScanLogInsertRequest request,long? userId);
+    Task<ApiResponse<JsonElement>> GetBarcodeRegisters(BarcodeRegisterListRequest request);
+    Task<ApiResponse<JsonElement>> CreateBarcodeRegister(BarcodeRegisterInsertRequest request,long? userId);
 }
