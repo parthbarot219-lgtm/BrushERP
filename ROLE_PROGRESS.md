@@ -82,6 +82,15 @@
   - Added shared module permission authorization filter and controller module attributes
   - Admin/Owner always pass; last Admin protection added to AppUser update/delete procedures
   - Validation: .NET build PASS (0 warnings, 0 errors)
-- [ ] Step 2 - Angular permission service, menu, routes and 403 handling
+- [x] Step 2 - Angular permission service, menu, routes and 403 handling
+  - Added permission service loading `/auth/my-permissions` with Dashboard-only fallback
+  - Sidebar filters groups/items by module view permission
+  - Auth guard filters direct routes and redirects blocked modules with a toast
+  - Added `hasPermission` structural directive for Add/Edit/Delete/Print/Export buttons
+  - Dashboard cards are permission-filtered
+  - Global HTTP interceptor reports API 403 responses without logout
+  - Validation: .NET build PASS (0 warnings, 0 errors)
+  - Validation: Angular build PASS (existing SCSS budget warning)
+  - Validation: Angular tests unchanged: 1 existing `app.spec.ts` title failure
 - [ ] Step 3 - Roles matrix/presets in Users & Roles
 - [ ] Step 4 - final build, smoke checks and report

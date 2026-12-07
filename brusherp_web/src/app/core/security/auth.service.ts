@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { APIEndPoint } from '../consts/api-consts';
+import { PermissionService } from '../services/permission.service';
 
 interface LoginResponse { token: string; expiresAt: string; user: { username: string; role: string } }
 
@@ -10,7 +11,7 @@ interface LoginResponse { token: string; expiresAt: string; user: { username: st
 export class AuthService {
   readonly signedIn = signal(!!localStorage.getItem('brusherp-token'));
 
-  constructor(private readonly http: HttpClient, private readonly router: Router) {}
+  constructor(private readonly http: HttpClient, private readonly router: Router, private readonly permissions:PermissionService) {}
 
   login(username: string, password: string) {
     return this.http.post<LoginResponse>(APIEndPoint.auth.login, { username, password }).pipe(
@@ -18,6 +19,7 @@ export class AuthService {
         localStorage.setItem('brusherp-token', result.token);
         localStorage.setItem('brusherp-user', JSON.stringify(result.user));
         this.signedIn.set(true);
+        this.permissions.reload().subscribe();
       })
     );
   }
@@ -25,6 +27,7 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem('brusherp-token');
     localStorage.removeItem('brusherp-user');
+    this.permissions.clear();
     this.signedIn.set(false);
     void this.router.navigateByUrl('/login');
   }

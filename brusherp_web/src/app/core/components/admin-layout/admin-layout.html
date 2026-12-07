@@ -3,12 +3,14 @@
     <a class="brand" routerLink="/dashboard"><span class="brand-mark">B</span><span><b>BrushERP</b><small>Siddhi Swastik Brush</small></span></a>
     <nav aria-label="Main navigation">
       @for (group of groups; track group.name) {
+        @if (visibleGroup(group)) {
         <section class="nav-group">
           <div class="group-title"><span>{{ group.icon }}</span>{{ label(group.name) }}</div>
-          @for (link of group.links; track link.path) {
+          @for (link of visibleLinks(group); track link.path) {
             <a class="nav-link" [routerLink]="link.path" routerLinkActive="active">{{ label(link.name) }}</a>
           }
         </section>
+        }
       }
     </nav>
     <div class="sidebar-foot">ERP workspace · v1.0</div>

@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../security/auth.service';
 import { LanguageService } from '../../services/language.service';
+import { PermissionService } from '../../services/permission.service';
+import { moduleKeyForPath } from '../../security/auth.guard';
 
 interface NavGroup { name: string; icon: string; links: { name: string; path: string }[] }
 
@@ -58,6 +60,8 @@ export class AdminLayout {
     ] }
   ];
 
-  constructor(readonly auth: AuthService,readonly language:LanguageService) {}
+  constructor(readonly auth: AuthService,readonly language:LanguageService,readonly permissions:PermissionService){this.permissions.load().subscribe();}
   label(text:string):string{return this.language.translate(text);}
+  visibleLinks(group:NavGroup){return group.links.filter(link=>this.permissions.canView(moduleKeyForPath(link.path))); }
+  visibleGroup(group:NavGroup){return this.visibleLinks(group).length>0;}
 }

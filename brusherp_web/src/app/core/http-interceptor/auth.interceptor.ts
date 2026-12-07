@@ -1,6 +1,6 @@
 import { HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { finalize, tap } from 'rxjs';
+import { catchError, finalize, tap, throwError } from 'rxjs';
 import { PageChangeDetectionService } from '../services/page-change-detection.service';
 import { ToastService } from '../services/toast.service';
 
@@ -25,6 +25,10 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
           ? Number(event.body.errorCode)
           : 0;
         if (errorCode <= 0) toasts.showToast(responseMessage ?? 'Action completed successfully.');
+      }),
+      catchError(error=>{
+        if(error?.status===403)toasts.showToast(error?.error?.message??'You do not have access to this action.','error');
+        return throwError(()=>error);
       }),
       finalize(() => pageChangeDetection.markPagesForCheck())
     );

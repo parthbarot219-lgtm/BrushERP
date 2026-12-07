@@ -22,9 +22,9 @@ const plannedModules: Array<[string, string]> = [
 export const routes: Routes = [
   { path: 'login', component: LoginPage },
   { path: '', component: AdminLayout, canActivate: [authGuard], children: [
-    { path: '', pathMatch: 'full', redirectTo: 'dashboard' }, { path: 'dashboard', component: DashboardPage },
+    { path: '', pathMatch: 'full', redirectTo: 'dashboard' }, { path: 'dashboard', component: DashboardPage, data:{module:'dashboard'} },
     { path: 'raw-material-master', component: RawMaterialMasterPage },
-    { path: 'raw-material-stock', loadComponent: () => import('./pages/inventory/raw-material-stock').then(m => m.RawMaterialStockPage) },
+    { path: 'raw-material-stock', loadComponent: () => import('./pages/inventory/raw-material-stock').then(m => m.RawMaterialStockPage), data:{module:'raw-material-stock'} },
     { path: 'physical-verification', loadComponent: () => import('./pages/inventory/physical-verification').then(m => m.PhysicalVerificationPage) },
     { path: 'finished-goods', loadComponent: () => import('./pages/inventory/finished-goods').then(m => m.FinishedGoodsPage) },
     { path: 'barcodes', loadComponent: () => import('./pages/inventory/barcode-lookup').then(m => m.BarcodeLookupPage) },

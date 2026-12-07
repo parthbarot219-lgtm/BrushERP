@@ -16,6 +16,8 @@ public sealed class ModulePermissionFilter:IAsyncAuthorizationFilter
   if(attribute==null)return;
   var user=context.HttpContext.User;
   if(!(user.Identity?.IsAuthenticated??false))return;
+  var currentPath=context.HttpContext.Request.Path.Value?.ToLowerInvariant()??"";
+  if(currentPath.Contains("/auth/my-permissions"))return;
   var role=user.FindFirstValue(ClaimTypes.Role)?.Trim()??"";
   if(role.Equals("Owner",StringComparison.OrdinalIgnoreCase)||role.Equals("Admin",StringComparison.OrdinalIgnoreCase))return;
   await using var db=DBConnection.CreateConnection();

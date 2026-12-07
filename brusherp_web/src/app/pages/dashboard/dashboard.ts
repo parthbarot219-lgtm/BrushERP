@@ -9,6 +9,7 @@ import { PurchasingService } from '../../core/services/purchasing.service';
 import { ManufacturingService } from '../../core/services/manufacturing.service';
 import { InventoryService } from '../../core/services/inventory.service';
 import { FinanceService } from '../../core/services/finance.service';
+import { PermissionService } from '../../core/services/permission.service';
 
 @Component({ selector: 'app-dashboard', standalone: true, imports: [RouterLink,CurrencyPipe,DecimalPipe], templateUrl: './dashboard.html', styleUrl: './dashboard.scss' })
 export class DashboardPage implements OnInit {
@@ -23,29 +24,30 @@ export class DashboardPage implements OnInit {
     private readonly purchasing: PurchasingService,
     private readonly manufacturing: ManufacturingService,
     private readonly inventory: InventoryService,
-    private readonly finance: FinanceService
+    private readonly finance: FinanceService,
+    readonly permissions:PermissionService
   ) {}
   ngOnInit(): void {
-    this.materials.list({ searchValue: '', sortColumn: 'Name', sortDirection: 'ASC', pageSize: 200, pageNo: 1 }).pipe(finalize(() => { this.loading = false; })).subscribe({
+    if(this.permissions.canView('raw-material-master'))this.materials.list({ searchValue: '', sortColumn: 'Name', sortDirection: 'ASC', pageSize: 200, pageNo: 1 }).pipe(finalize(() => { this.loading = false; })).subscribe({
       next: response => { const rows = response.data ?? []; this.rawMaterials = response.totalRecord; this.inactiveMaterials = rows.filter(row => row.status === 'Inactive').length; this.lowStock = rows.filter(row => row.openingStock < row.minimumStock).length; },
       error: () => {}
-    });
+    });else this.loading=false;
     const req={searchValue:'',pageSize:200,pageNo:1};
     const today=this.today();
-    this.sales.invoices(req).subscribe(r=>{
+    if(this.permissions.canView('sales-invoice'))this.sales.invoices(req).subscribe(r=>{
       const rows=r.data??[];this.todaySales=rows.filter(x=>x.invoiceDate===today).reduce((s,x)=>s+x.invoiceTotal,0);
       this.monthSales=rows.filter(x=>x.invoiceDate.startsWith(today.slice(0,7))).reduce((s,x)=>s+x.invoiceTotal,0);
       this.dealerOutstanding=rows.reduce((s,x)=>s+x.balanceAmount,0);
       this.pendingDispatch=rows.reduce((s,x)=>s+(x.paymentStatus==='Paid'?0:1),0);
     });
-    this.purchasing.invoices(req).subscribe(r=>{const rows=r.data??[];this.supplierOutstanding=rows.reduce((s,x)=>s+x.balance,0);});
-    this.purchasing.orders(req).subscribe(r=>{this.pendingPurchase=(r.data??[]).filter(x=>x.status==='Draft'||x.status==='Approved').length;});
-    this.manufacturing.productionOrders(req).subscribe(r=>{this.pendingProduction=(r.data??[]).filter(x=>x.status==='Draft'||x.status==='Material Pending'||x.status==='Ready for Production').length;});
-    this.inventory.rawStock(req).subscribe(r=>{const rows=r.data??[];this.lowStock=rows.filter(x=>x.onHandQuantity<x.minimumStock).length;});
-    this.inventory.finishedGoodsStock(req).subscribe(r=>{const rows=r.data??[];this.lowFinished=rows.filter(x=>(x.availableQuantity??0)<x.minimumStock).length;this.finishedStock=rows.reduce((s,x)=>s+(x.onHandQuantity??0),0);});
-    this.finance.expenses(req).subscribe(r=>{this.expenses=(r.data??[]).reduce((s,x)=>s+x.amount,0);});
-    this.finance.financialStatements({...req,reportType:'ProfitLoss',fromDate:null,toDate:null}).subscribe(r=>{this.grossProfit=r.data?.totals?.income??0;this.netProfit=r.data?.totals?.netProfit??0;});
-    this.finance.trialBalance({...req,fromDate:null,toDate:null,accountGroup:'Assets'}).subscribe(r=>{this.cashBank=(r.data?.entries??[]).filter(x=>/cash|bank/i.test(x.name)).reduce((s,x)=>s+x.closingDebit-x.closingCredit,0);});
+    if(this.permissions.canView('purchase-invoice'))this.purchasing.invoices(req).subscribe(r=>{const rows=r.data??[];this.supplierOutstanding=rows.reduce((s,x)=>s+x.balance,0);});
+    if(this.permissions.canView('purchase'))this.purchasing.orders(req).subscribe(r=>{this.pendingPurchase=(r.data??[]).filter(x=>x.status==='Draft'||x.status==='Approved').length;});
+    if(this.permissions.canView('production'))this.manufacturing.productionOrders(req).subscribe(r=>{this.pendingProduction=(r.data??[]).filter(x=>x.status==='Draft'||x.status==='Material Pending'||x.status==='Ready for Production').length;});
+    if(this.permissions.canView('raw-material-stock'))this.inventory.rawStock(req).subscribe(r=>{const rows=r.data??[];this.lowStock=rows.filter(x=>x.onHandQuantity<x.minimumStock).length;});
+    if(this.permissions.canView('finished-goods'))this.inventory.finishedGoodsStock(req).subscribe(r=>{const rows=r.data??[];this.lowFinished=rows.filter(x=>(x.availableQuantity??0)<x.minimumStock).length;this.finishedStock=rows.reduce((s,x)=>s+(x.onHandQuantity??0),0);});
+    if(this.permissions.canView('expenses'))this.finance.expenses(req).subscribe(r=>{this.expenses=(r.data??[]).reduce((s,x)=>s+x.amount,0);});
+    if(this.permissions.canView('financial-statements'))this.finance.financialStatements({...req,reportType:'ProfitLoss',fromDate:null,toDate:null}).subscribe(r=>{this.grossProfit=r.data?.totals?.income??0;this.netProfit=r.data?.totals?.netProfit??0;});
+    if(this.permissions.canView('cash-book')||this.permissions.canView('bank-book'))this.finance.trialBalance({...req,fromDate:null,toDate:null,accountGroup:'Assets'}).subscribe(r=>{this.cashBank=(r.data?.entries??[]).filter(x=>/cash|bank/i.test(x.name)).reduce((s,x)=>s+x.closingDebit-x.closingCredit,0);});
   }
   private today():string{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 }

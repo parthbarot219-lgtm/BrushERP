@@ -6,8 +6,9 @@ import { finalize } from 'rxjs';
 import { CORE_MASTERS, CoreMasterDefinition, MasterField } from '../../core/domain-classes/core-masters';
 import { ConfirmationService } from '../../core/services/confirmation.service';
 import { CoreMasterService, MasterRow } from '../../core/services/core-master.service';
+import { HasPermissionDirective } from '../../core/directives/has-permission.directive';
 
-@Component({ selector: 'app-core-master', standalone: true, imports: [FormsModule, ReactiveFormsModule], templateUrl: './core-master.html', styleUrl: './core-master.scss' })
+@Component({ selector: 'app-core-master', standalone: true, imports: [FormsModule, ReactiveFormsModule,HasPermissionDirective], templateUrl: './core-master.html', styleUrl: './core-master.scss' })
 export class CoreMasterPage implements OnInit {
   private readonly pageChangeDetection = registerPageChangeDetector();
   definition!: CoreMasterDefinition;
@@ -85,6 +86,10 @@ export class CoreMasterPage implements OnInit {
   get pageCount(): number { return Math.max(1, Math.ceil(this.totalRecord / this.pageSize)); }
   get visibleEnd(): number { return Math.min(this.pageNo * this.pageSize, this.totalRecord); }
   printPage(): void { window.print(); }
+  permissionKey():string{
+    const map:Record<string,string>={'company-branch':'company','raw-material':'raw-material-master','raw-material-master':'raw-material-master','finished-product':'finished-product-master','supplier':'suppliers','dealer-customer':'dealers-customers','worker':'workers','chart-of-account':'chart-of-accounts','app-user':'users-roles'};
+    return map[this.definition?.entity]??this.definition?.entity??'';
+  }
   exportCsv():void{
     const headers=this.definition.columns.map(c=>c.label);
     const escape=(v:unknown)=>`"${String(v??'').replaceAll('"','""')}"`;

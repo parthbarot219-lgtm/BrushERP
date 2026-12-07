@@ -1,16 +1,16 @@
 <div class="page-heading"><div><span class="eyebrow">OVERVIEW</span><h1>Dashboard</h1><p>Your manufacturing and business snapshot.</p></div><span class="date-chip">Siddhi Swastik Brush · Ahmedabad</span></div>
 <div class="metric-grid">
-<article class="metric-card"><span>Today sales</span><strong>{{todaySales|currency:'INR':'symbol':'1.0-0'}}</strong><small>Posted invoices</small></article>
-<article class="metric-card"><span>Month sales</span><strong>{{monthSales|currency:'INR':'symbol':'1.0-0'}}</strong><small>Selected month</small></article>
-<article class="metric-card"><span>Finished goods stock</span><strong>{{finishedStock|number:'1.0-3'}}</strong><small>On hand units</small></article>
-<article class="metric-card accent"><span>Low stock alerts</span><strong>{{lowStock+lowFinished}}</strong><small>{{lowStock}} raw · {{lowFinished}} finished</small></article>
-<article class="metric-card"><span>Pending purchase</span><strong>{{pendingPurchase}}</strong><small>Draft / approved orders</small></article>
-<article class="metric-card"><span>Pending production</span><strong>{{pendingProduction}}</strong><small>Not completed</small></article>
-<article class="metric-card"><span>Pending dispatch</span><strong>{{pendingDispatch}}</strong><small>Unpaid or partial invoices</small></article>
-<article class="metric-card"><span>Dealer outstanding</span><strong>{{dealerOutstanding|currency:'INR':'symbol':'1.0-0'}}</strong><small>Customer balances</small></article>
-<article class="metric-card"><span>Supplier outstanding</span><strong>{{supplierOutstanding|currency:'INR':'symbol':'1.0-0'}}</strong><small>Purchase balances</small></article>
-<article class="metric-card"><span>Expenses</span><strong>{{expenses|currency:'INR':'symbol':'1.0-0'}}</strong><small>Recorded expenses</small></article>
-<article class="metric-card"><span>Net profit</span><strong>{{netProfit|currency:'INR':'symbol':'1.0-0'}}</strong><small>Posted-period result</small></article>
-<article class="metric-card"><span>Cash / bank balance</span><strong>{{cashBank|currency:'INR':'symbol':'1.0-0'}}</strong><small>Asset accounts</small></article>
+@if(permissions.canView('sales-invoice')){<article class="metric-card"><span>Today sales</span><strong>{{todaySales|currency:'INR':'symbol':'1.0-0'}}</strong><small>Posted invoices</small></article>}
+@if(permissions.canView('sales-invoice')){<article class="metric-card"><span>Month sales</span><strong>{{monthSales|currency:'INR':'symbol':'1.0-0'}}</strong><small>Selected month</small></article>}
+@if(permissions.canView('finished-goods')){<article class="metric-card"><span>Finished goods stock</span><strong>{{finishedStock|number:'1.0-3'}}</strong><small>On hand units</small></article>}
+@if(permissions.canView('raw-material-stock')||permissions.canView('finished-goods')){<article class="metric-card accent"><span>Low stock alerts</span><strong>{{lowStock+lowFinished}}</strong><small>{{lowStock}} raw · {{lowFinished}} finished</small></article>}
+@if(permissions.canView('purchase')){<article class="metric-card"><span>Pending purchase</span><strong>{{pendingPurchase}}</strong><small>Draft / approved orders</small></article>}
+@if(permissions.canView('production')){<article class="metric-card"><span>Pending production</span><strong>{{pendingProduction}}</strong><small>Not completed</small></article>}
+@if(permissions.canView('sales-invoice')){<article class="metric-card"><span>Pending dispatch</span><strong>{{pendingDispatch}}</strong><small>Unpaid or partial invoices</small></article>}
+@if(permissions.canView('sales-invoice')){<article class="metric-card"><span>Dealer outstanding</span><strong>{{dealerOutstanding|currency:'INR':'symbol':'1.0-0'}}</strong><small>Customer balances</small></article>}
+@if(permissions.canView('purchase-invoice')){<article class="metric-card"><span>Supplier outstanding</span><strong>{{supplierOutstanding|currency:'INR':'symbol':'1.0-0'}}</strong><small>Purchase balances</small></article>}
+@if(permissions.canView('expenses')){<article class="metric-card"><span>Expenses</span><strong>{{expenses|currency:'INR':'symbol':'1.0-0'}}</strong><small>Recorded expenses</small></article>}
+@if(permissions.canView('financial-statements')){<article class="metric-card"><span>Net profit</span><strong>{{netProfit|currency:'INR':'symbol':'1.0-0'}}</strong><small>Posted-period result</small></article>}
+@if(permissions.canView('cash-book')||permissions.canView('bank-book')){<article class="metric-card"><span>Cash / bank balance</span><strong>{{cashBank|currency:'INR':'symbol':'1.0-0'}}</strong><small>Asset accounts</small></article>}
 </div>
 <section class="welcome-card"><div><span class="eyebrow">GET STARTED</span><h2>Set up your business masters</h2><p>Start with branches, materials, products, parties, workers and accounts. Operational workflows will use these records as they are enabled.</p><a routerLink="/raw-material-master">Open Raw Material Master <span>→</span></a></div><div class="welcome-art">✳</div></section>
