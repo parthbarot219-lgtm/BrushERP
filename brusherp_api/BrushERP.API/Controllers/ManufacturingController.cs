@@ -4,12 +4,14 @@ using BrushERP.DataAccess.Model.Manufacturing;
 using BrushERP.DataRepository.Repository.Manufacturing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using BrushERP.API.Security;
 
 namespace BrushERP.API.Controllers;
 
 [Route("api/Manufacturing")]
 [ApiController]
 [Authorize]
+[ModulePermission("manufacturing")]
 public sealed class ManufacturingController(IManufacturingRepository repository):ControllerBase
 {
  private long? UserId=>long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),out var id)?id:null;

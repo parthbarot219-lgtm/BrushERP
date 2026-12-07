@@ -5,12 +5,14 @@ using BrushERP.DataAccess.Model.MasterData;
 using BrushERP.DataRepository.Repository.MasterData;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using BrushERP.API.Security;
 
 namespace BrushERP.API.Controllers;
 
 [Route("api/MasterData/{entity}")]
 [ApiController]
 [Authorize]
+[ModulePermission("master-data")]
 public sealed class MasterDataController(IMasterDataRepository repository) : ControllerBase
 {
     private long? UserId => long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;

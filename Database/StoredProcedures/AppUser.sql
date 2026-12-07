@@ -74,7 +74,7 @@ BEGIN
         FROM OPENJSON(@PayloadJson) WITH(Username NVARCHAR(120) '$.username',FullName NVARCHAR(160) '$.fullName',
             Password NVARCHAR(256) '$.password',Phone NVARCHAR(25) '$.phone',Role NVARCHAR(30) '$.role',Status NVARCHAR(12) '$.status');
         IF @Username IS NULL OR @FullName IS NULL OR NULLIF(LTRIM(RTRIM(@Password)),N'') IS NULL THROW 50962,N'Username, full name and password are required.',1;
-        IF @Role NOT IN(N'Owner',N'Accountant',N'Store Manager',N'Production Supervisor',N'Worker') THROW 50963,N'Select a valid role.',1;
+        IF NOT EXISTS(SELECT 1 FROM dbo.RoleDefinition WHERE Name=@Role AND IsActive=1 AND IsDeleted=0) THROW 50963,N'Select a valid active role.',1;
         IF @Status NOT IN(N'Active',N'Inactive') THROW 50964,N'Select a valid status.',1;
         BEGIN TRANSACTION;
         INSERT dbo.AppUser(Username,FullName,PasswordHash,Phone,Role,Status,CreatedBy)
@@ -106,9 +106,16 @@ BEGIN
         FROM OPENJSON(@PayloadJson) WITH(Username NVARCHAR(120) '$.username',FullName NVARCHAR(160) '$.fullName',
             Password NVARCHAR(256) '$.password',Phone NVARCHAR(25) '$.phone',Role NVARCHAR(30) '$.role',Status NVARCHAR(12) '$.status');
         IF @Username IS NULL OR @FullName IS NULL THROW 50972,N'Username and full name are required.',1;
-        IF @Role NOT IN(N'Owner',N'Accountant',N'Store Manager',N'Production Supervisor',N'Worker') THROW 50973,N'Select a valid role.',1;
+        IF NOT EXISTS(SELECT 1 FROM dbo.RoleDefinition WHERE Name=@Role AND IsActive=1 AND IsDeleted=0) THROW 50973,N'Select a valid active role.',1;
         IF @Status NOT IN(N'Active',N'Inactive') THROW 50974,N'Select a valid status.',1;
         BEGIN TRANSACTION;
+        DECLARE @CurrentRole NVARCHAR(80),@ActiveAdminUsers INT;
+        SELECT @CurrentRole=Role FROM dbo.AppUser WHERE Id=@Id AND IsDeleted=0;
+        IF @CurrentRole IN(N'Owner',N'Admin') AND (@Status<>N'Active' OR @Role NOT IN(N'Owner',N'Admin'))
+        BEGIN
+            SELECT @ActiveAdminUsers=COUNT_BIG(1) FROM dbo.AppUser WHERE IsDeleted=0 AND Status=N'Active' AND (Role IN(N'Owner',N'Admin') OR Role IN(SELECT Name FROM dbo.RoleDefinition WHERE IsAdmin=1));
+            IF @ActiveAdminUsers<=1 THROW 50976,N'The last active Admin user cannot be deactivated or changed.',1;
+        END
         UPDATE dbo.AppUser
         SET Username=@Username,FullName=@FullName,
             PasswordHash=CASE WHEN @Password IS NULL THEN PasswordHash ELSE HASHBYTES(N'SHA2_256',CONVERT(VARBINARY(MAX),CONVERT(NVARCHAR(MAX),@Password))) END,
@@ -134,6 +141,13 @@ BEGIN
     SET NOCOUNT ON;SET XACT_ABORT ON;
     BEGIN TRY
         BEGIN TRANSACTION;
+        DECLARE @Role NVARCHAR(80),@ActiveAdminUsers INT;
+        SELECT @Role=Role FROM dbo.AppUser WHERE Id=@Id AND IsDeleted=0;
+        IF @Role IN(N'Owner',N'Admin')
+        BEGIN
+            SELECT @ActiveAdminUsers=COUNT_BIG(1) FROM dbo.AppUser WHERE IsDeleted=0 AND Status=N'Active' AND (Role IN(N'Owner',N'Admin') OR Role IN(SELECT Name FROM dbo.RoleDefinition WHERE IsAdmin=1));
+            IF @ActiveAdminUsers<=1 THROW 50975,N'The last active Admin user cannot be archived.',1;
+        END
         UPDATE dbo.AppUser SET IsDeleted=1,Status=N'Inactive',UpdatedBy=@DeletedBy,UpdatedAt=SYSUTCDATETIME() WHERE Id=@Id AND IsDeleted=0;
         SET @IsSucceeded=CASE WHEN @@ROWCOUNT=1 THEN 1 ELSE 0 END;
         IF @IsSucceeded=1 INSERT dbo.AuditLog(UserId,Module,RecordReference,Action,Details)

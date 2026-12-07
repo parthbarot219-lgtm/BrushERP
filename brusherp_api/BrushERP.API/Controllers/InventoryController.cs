@@ -5,12 +5,14 @@ using BrushERP.DataAccess.Model.Inventory;
 using BrushERP.DataRepository.Repository.Inventory;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using BrushERP.API.Security;
 
 namespace BrushERP.API.Controllers;
 
 [Route("api/Inventory")]
 [ApiController]
 [Authorize]
+[ModulePermission("inventory")]
 public sealed class InventoryController(IInventoryRepository repository) : ControllerBase
 {
     private long? UserId => long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),out var id)?id:null;

@@ -6,6 +6,7 @@ using BrushERP.DataRepository.Repository.Manufacturing;
 using BrushERP.DataRepository.Repository.Sales;
 using BrushERP.DataRepository.Repository.Finance;
 using BrushERP.DataServices.Services.Dapper;
+using BrushERP.DataRepository.Repository.RolePermission;
 
 namespace BrushERP.API.Configurations;
 
@@ -21,6 +22,7 @@ public static class RepositoryRegistration
         services.AddScoped<IManufacturingRepository, ManufacturingRepository>();
         services.AddScoped<ISalesRepository, SalesRepository>();
         services.AddScoped<IFinanceRepository, FinanceRepository>();
+        services.AddScoped<IRolePermissionRepository, RolePermissionRepository>();
         return services;
     }
 }

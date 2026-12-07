@@ -4,12 +4,14 @@ using BrushERP.DataAccess.Model.Purchasing;
 using BrushERP.DataRepository.Repository.Purchasing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using BrushERP.API.Security;
 
 namespace BrushERP.API.Controllers;
 
 [Route("api/Purchasing")]
 [ApiController]
 [Authorize]
+[ModulePermission("purchase")]
 public sealed class PurchasingController(IPurchasingRepository repository) : ControllerBase
 {
     private long? UserId=>long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),out var id)?id:null;

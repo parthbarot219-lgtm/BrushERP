@@ -4,12 +4,14 @@ using BrushERP.DataAccess.Model.Sales;
 using BrushERP.DataRepository.Repository.Sales;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using BrushERP.API.Security;
 
 namespace BrushERP.API.Controllers;
 
 [Route("api/Sales")]
 [ApiController]
 [Authorize]
+[ModulePermission("sales")]
 public sealed class SalesController(ISalesRepository repository):ControllerBase
 {
  private long? UserId=>long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),out var id)?id:null;

@@ -4,12 +4,14 @@ using BrushERP.DataAccess.Model.Finance;
 using BrushERP.DataRepository.Repository.Finance;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using BrushERP.API.Security;
 
 namespace BrushERP.API.Controllers;
 
 [Route("api/Finance")]
 [ApiController]
 [Authorize]
+[ModulePermission("accounting")]
 public sealed class FinanceController(IFinanceRepository repository):ControllerBase
 {
  private long? UserId=>long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier),out var id)?id:null;

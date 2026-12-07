@@ -5,12 +5,13 @@ using BrushERP.DataAccess.Utility;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using BrushERP.API.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 100 * 1024 * 1024);
 
 DBConnection.Initialize(builder.Configuration);
-builder.Services.AddControllers();
+builder.Services.AddControllers(options=>options.Filters.Add<ModulePermissionFilter>());
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -24,6 +25,7 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ModulePermissionFilter>();
 builder.Services.AddRepositories();
 builder.Services.AddCors(options => options.AddPolicy("CorsPolicy", policy =>
     policy.WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? ["http://localhost:4200"])
