@@ -101,4 +101,9 @@
   - Validation: Angular build PASS (existing SCSS budget warning)
   - Validation: Angular tests unchanged: 1 existing `app.spec.ts` title failure
   - Smoke: `/users-roles`, dashboard, sales, reports and master routes - 200
-- [ ] Step 4 - final build, smoke checks and report
+- [x] Step 4 - final build, smoke checks and report
+  - .NET build PASS (0 warnings, 0 errors)
+  - Angular build PASS (existing SCSS budget warning)
+  - Angular tests: 1 unchanged existing `app.spec.ts` title failure
+  - Route smoke checks passed for dashboard, roles, sales, POS, vouchers, reports, stock, production, dispatch and cash/bank
+  - Live SQL role/403 smoke checks require migration execution and API/database startup
