@@ -18,8 +18,10 @@ public sealed class SalesRepository:ISalesRepository
  {
   if(supplied>0)return supplied;
   await using var db=DBConnection.CreateConnection();
-  var resolved=await db.ExecuteScalarAsync<decimal?>("SELECT COALESCE((SELECT TOP 1 d.Rate FROM dbo.DealerPriceList d WHERE d.CustomerId=@CustomerId AND d.ProductId=@ProductId AND d.Status=N'Active' AND d.IsDeleted=0 AND d.ValidFrom<=@PriceDate AND d.ValidUntil>=@PriceDate ORDER BY d.ValidFrom DESC,d.Id DESC),(SELECT CASE WHEN c.Category=N'Distributor' THEN p.DistributorPrice WHEN c.Category=N'Retail' THEN p.RetailPrice ELSE p.DealerPrice END FROM dbo.DealerCustomer c JOIN dbo.FinishedProduct p ON p.Id=@ProductId WHERE c.Id=@CustomerId),(SELECT p.StandardPrice FROM dbo.FinishedProduct p WHERE p.Id=@ProductId))",new{CustomerId=customerId,ProductId=productId,PriceDate=priceDate});
-  return resolved??0;
+  var p=new DynamicParameters(new{CustomerId=customerId,ProductId=productId,PriceDate=priceDate});
+  p.Add("ResolvedRate",dbType:DbType.Decimal,precision:18,scale:4,direction:ParameterDirection.Output);
+  await db.ExecuteAsync("dbo.USP_SALES_PRICE_RESOLVE",p,commandType:CommandType.StoredProcedure);
+  return p.Get<decimal?>("ResolvedRate")??0;
  }
  public Task<ApiResponse<JsonElement>> GetQuotations(SalesQuotationListRequest r)=>List("dbo.USP_SALESQUOTATION_LIST",r);
  public async Task<ApiResponse<JsonElement>> CreateQuotation(SalesQuotationInsertRequest r,long? u){var resolved=await ResolveRate(r.CustomerId,r.ProductId,r.QuotationDate,r.Rate);return await Mutate("dbo.USP_SALESQUOTATION_INSERT",Output(new{r.QuotationDate,r.CustomerId,r.ProductId,r.Quantity,Rate=resolved,r.DiscountPercent,r.ValidUntil,r.Remarks,UserId=u}));}
@@ -46,7 +48,11 @@ public sealed class SalesRepository:ISalesRepository
  public async Task<ApiResponse<JsonElement>> ResolveSalesPrice(SalesPriceResolveRequest r)
  {
   await using var db=DBConnection.CreateConnection();
-  var row=await db.QuerySingleOrDefaultAsync<dynamic>("SELECT TOP 1 @CustomerId AS customerId,@ProductId AS productId,COALESCE((SELECT TOP 1 d.Rate FROM dbo.DealerPriceList d WHERE d.CustomerId=@CustomerId AND d.ProductId=@ProductId AND d.Status=N'Active' AND d.IsDeleted=0 AND d.ValidFrom<=@PriceDate AND d.ValidUntil>=@PriceDate ORDER BY d.ValidFrom DESC,d.Id DESC),(SELECT CASE WHEN c.Category=N'Distributor' THEN p.DistributorPrice WHEN c.Category=N'Retail' THEN p.RetailPrice ELSE p.DealerPrice END FROM dbo.DealerCustomer c JOIN dbo.FinishedProduct p ON p.Id=@ProductId WHERE c.Id=@CustomerId AND c.IsDeleted=0),(SELECT StandardPrice FROM dbo.FinishedProduct WHERE Id=@ProductId AND IsDeleted=0)) AS rate,(SELECT CASE WHEN c.Category=N'Distributor' THEN N'Category - Distributor' WHEN c.Category=N'Retail' THEN N'Category - Retail' ELSE N'Category - Dealer' END FROM dbo.DealerCustomer c WHERE c.Id=@CustomerId) AS source",new{r.CustomerId,r.ProductId,r.PriceDate});
-  return new("Sales price resolved.",200,Json(JsonSerializer.Serialize(row)));
+  var p=new DynamicParameters(new{r.CustomerId,r.ProductId,r.PriceDate});
+  p.Add("ResultJson",dbType:DbType.String,size:-1,direction:ParameterDirection.Output);
+  p.Add("Message",dbType:DbType.String,size:4000,direction:ParameterDirection.Output);
+  p.Add("IsSucceeded",dbType:DbType.Boolean,direction:ParameterDirection.Output);
+  await db.ExecuteAsync("dbo.USP_SALES_PRICE_RESOLVE_JSON",p,commandType:CommandType.StoredProcedure);
+  return new(p.Get<string>("Message"),(short)(p.Get<bool>("IsSucceeded")?200:400),Json(p.Get<string>("ResultJson")),ErrorCode:p.Get<bool>("IsSucceeded")?0:1);
  }
 }

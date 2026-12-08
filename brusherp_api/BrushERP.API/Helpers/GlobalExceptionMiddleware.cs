@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
+using Microsoft.Data.SqlClient;
 
 namespace BrushERP.API.Helpers;
 
@@ -7,18 +9,33 @@ public sealed class GlobalExceptionMiddleware(RequestDelegate next, ILogger<Glob
 {
     public async Task InvokeAsync(HttpContext context)
     {
-        try { await next(context); }
+        var stopwatch = Stopwatch.StartNew();
+        var correlationId = context.Request.Headers["X-Correlation-ID"].FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(correlationId)) correlationId = context.TraceIdentifier;
+        context.Response.Headers["X-Correlation-ID"] = correlationId;
+
+        try
+        {
+            await next(context);
+            logger.LogInformation("HTTP {Method} {Path} responded {StatusCode} in {ElapsedMs} ms with correlation ID {CorrelationId}",
+                context.Request.Method, context.Request.Path, context.Response.StatusCode, stopwatch.ElapsedMilliseconds, correlationId);
+        }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Unhandled request error for {Path}", context.Request.Path);
+            stopwatch.Stop();
+            var statusCode = exception is SqlException ? (int)HttpStatusCode.ServiceUnavailable : (int)HttpStatusCode.InternalServerError;
+            logger.LogError(exception, "Unhandled {ExceptionType} for HTTP {Method} {Path}; status {StatusCode}; duration {ElapsedMs} ms; correlation ID {CorrelationId}",
+                exception.GetType().Name, context.Request.Method, context.Request.Path, statusCode, stopwatch.ElapsedMilliseconds, correlationId);
             if (context.Response.HasStarted) throw;
+
             context.Response.Clear();
-            context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+            context.Response.StatusCode = statusCode;
             context.Response.ContentType = "application/json";
             await context.Response.WriteAsync(JsonSerializer.Serialize(new
             {
-                message = "The request could not be completed.", status = 500, data = (object?)null,
-                totalPage = 0, pageSize = 10, pageNumber = 1, totalRecord = 0, returnId = (long?)null, errorCode = 500
+                message = exception is SqlException ? "The database is temporarily unavailable." : "The request could not be completed.",
+                status = statusCode, data = (object?)null, totalPage = 0, pageSize = 10, pageNumber = 1,
+                totalRecord = 0, returnId = (long?)null, errorCode = statusCode
             }));
         }
     }

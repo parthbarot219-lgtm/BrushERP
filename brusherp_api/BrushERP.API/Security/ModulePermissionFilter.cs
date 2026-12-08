@@ -21,7 +21,9 @@ public sealed class ModulePermissionFilter:IAsyncAuthorizationFilter
   var role=user.FindFirstValue(ClaimTypes.Role)?.Trim()??"";
   if(role.Equals("Owner",StringComparison.OrdinalIgnoreCase)||role.Equals("Admin",StringComparison.OrdinalIgnoreCase))return;
   await using var db=DBConnection.CreateConnection();
-  var isAdmin=await db.ExecuteScalarAsync<bool?>("SELECT IsAdmin FROM dbo.RoleDefinition WHERE Name=@Role AND IsActive=1 AND IsDeleted=0",new{Role=role})??false;
+  var roleCheck=new DynamicParameters();roleCheck.Add("Role",role);roleCheck.Add("ModuleKey","");roleCheck.Add("Permission","CanView");roleCheck.Add("Allowed",dbType:System.Data.DbType.Boolean,direction:System.Data.ParameterDirection.Output);roleCheck.Add("IsAdmin",dbType:System.Data.DbType.Boolean,direction:System.Data.ParameterDirection.Output);
+  await db.ExecuteAsync("dbo.USP_MODULE_PERMISSION_CHECK",roleCheck,commandType:System.Data.CommandType.StoredProcedure);
+  var isAdmin=roleCheck.Get<bool>("IsAdmin");
   if(isAdmin)return;
 
   var moduleKey=attribute.ModuleKey;
@@ -91,7 +93,12 @@ public sealed class ModulePermissionFilter:IAsyncAuthorizationFilter
       path.Contains("status")||path.Contains("update")||path.Contains("delete")||path.Contains("convert")||path.Contains("from-quotation")||path.Contains("approve")||path.Contains("cancel")||path.Contains("post")||path.Contains("reverse")||path.Contains("done")||path.Contains("/generate")?"CanEdit":"CanAdd",
    _=>"CanView"
   };
-  var allowed=await db.ExecuteScalarAsync<bool?>($"SELECT {required} FROM dbo.RoleDefinition r JOIN dbo.RoleModulePermission p ON p.RoleId=r.Id WHERE r.Name=@Role AND r.IsActive=1 AND r.IsDeleted=0 AND p.ModuleKey=@ModuleKey",new{Role=role,ModuleKey=moduleKey})??false;
+  var permissionParams=new DynamicParameters();
+  permissionParams.Add("Role",role);permissionParams.Add("ModuleKey",moduleKey);permissionParams.Add("Permission",required);
+  permissionParams.Add("Allowed",dbType:System.Data.DbType.Boolean,direction:System.Data.ParameterDirection.Output);
+  permissionParams.Add("IsAdmin",dbType:System.Data.DbType.Boolean,direction:System.Data.ParameterDirection.Output);
+  await db.ExecuteAsync("dbo.USP_MODULE_PERMISSION_CHECK",permissionParams,commandType:System.Data.CommandType.StoredProcedure);
+  var allowed=permissionParams.Get<bool>("Allowed");
   if(!allowed)context.Result=new ObjectResult(new{message="You do not have access to this module."}){StatusCode=403};
  }
 }
