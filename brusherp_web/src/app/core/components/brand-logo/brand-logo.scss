@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+}
+
+:host(.login-logo) {
+  margin-bottom: 16px;
+}
+
+:host(.sidebar-logo) {
+  max-width: 190px;
+}
+
+:host(.header-logo) {
+  max-width: 92px;
+}
+
+.brand-logo {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  background-color: #fff;
+  object-fit: contain;
+  opacity: 1;
+}
+
+@media (max-width: 700px) {
+  :host(.header-logo) {
+    max-width: 72px;
+  }
+}

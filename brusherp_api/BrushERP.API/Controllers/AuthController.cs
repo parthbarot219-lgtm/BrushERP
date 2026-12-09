@@ -71,9 +71,9 @@ public sealed class AuthController(IConfiguration configuration, IWebHostEnviron
                 else return Unauthorized(new { message="Invalid username or password." });
             }
         }
-        catch (SqlException)
+        catch (SqlException ex)
         {
-            if (!environment.IsDevelopment()) return StatusCode(503,new { message="Authentication database is unavailable." });
+            if (!environment.IsDevelopment()) return StatusCode(503, new { message = "DB error " + ex.Number + ": " + ex.Message });
             var expectedUser=configuration["DevelopmentAdmin:Username"];
             var expectedPassword=configuration["DevelopmentAdmin:Password"];
             if (string.IsNullOrWhiteSpace(expectedUser)||string.IsNullOrWhiteSpace(expectedPassword)

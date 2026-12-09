@@ -3,9 +3,10 @@ import { registerPageChangeDetector } from '../../core/services/page-change-dete
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/security/auth.service';
+import { BrandLogoComponent } from '../../core/components/brand-logo/brand-logo';
 
 @Component({
-  selector: 'app-login', standalone: true, imports: [ReactiveFormsModule],
+  selector: 'app-login', standalone: true, imports: [ReactiveFormsModule, BrandLogoComponent],
   templateUrl: './login.html', styleUrl: './login.scss'
 })
 export class LoginPage {

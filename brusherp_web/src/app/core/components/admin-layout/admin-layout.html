@@ -1,6 +1,6 @@
 <div class="app-shell">
   <aside class="sidebar">
-    <a class="brand" routerLink="/dashboard"><span class="brand-mark">B</span><span><b>BrushERP</b><small>Siddhi Swastik Brush</small></span></a>
+    <a class="brand" routerLink="/dashboard"><app-brand-logo class="sidebar-logo" /><span><b>BrushERP</b><small>Siddhi Swastik Brush</small></span></a>
     <nav aria-label="Main navigation">
       @for (group of groups; track group.name) {
         @if (visibleGroup(group)) {
@@ -16,7 +16,7 @@
     <div class="sidebar-foot">ERP workspace · v1.0</div>
   </aside>
   <main class="main-area">
-    <header class="topbar"><div><span class="eyebrow">SIDDHI SWASTIK BRUSH</span><strong>Manufacturing · Trading · Accounts</strong></div><div style="display:flex;align-items:center;gap:8px"><select aria-label="Language" [value]="language.language()" (change)="language.setLanguage($any($event.target).value)"><option value="en">English</option><option value="hi">हिंदी</option></select><button class="user-chip" (click)="auth.logout()"><span class="avatar">O</span><span>Owner<small>Sign out</small></span></button></div></header>
+    <header class="topbar"><div class="topbar-brand"><app-brand-logo class="header-logo" /><strong>Manufacturing · Trading · Accounts</strong></div><div style="display:flex;align-items:center;gap:8px"><select aria-label="Language" [value]="language.language()" (change)="language.setLanguage($any($event.target).value)"><option value="en">English</option><option value="hi">हिंदी</option></select><button class="user-chip" (click)="auth.logout()"><span class="avatar">O</span><span>Owner<small>Sign out</small></span></button></div></header>
     <section class="page-content"><router-outlet /></section>
   </main>
 </div>

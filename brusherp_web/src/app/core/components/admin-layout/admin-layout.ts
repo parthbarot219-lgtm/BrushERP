@@ -4,13 +4,14 @@ import { AuthService } from '../../security/auth.service';
 import { LanguageService } from '../../services/language.service';
 import { PermissionService } from '../../services/permission.service';
 import { moduleKeyForPath } from '../../security/auth.guard';
+import { BrandLogoComponent } from '../brand-logo/brand-logo';
 
 interface NavGroup { name: string; icon: string; links: { name: string; path: string }[] }
 
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, BrandLogoComponent],
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.scss'
 })
