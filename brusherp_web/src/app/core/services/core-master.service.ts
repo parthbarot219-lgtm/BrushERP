@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { APIURL } from '../consts/api-consts';
 import { ApiResponse } from './raw-material.service';
+import { EMPTY, expand, reduce } from 'rxjs';
 
 export type MasterRow = Record<string, unknown> & { id: number };
 export interface MasterPageResponse extends ApiResponse<MasterRow[]> { }
@@ -15,6 +16,13 @@ export class CoreMasterService {
   private url(entity: string, action: string): string { return `${APIURL}/MasterData/${encodeURIComponent(entity)}/${action}`; }
   list(entity: string, request: { searchValue: string; sortColumn: string; sortDirection: string; pageSize: number; pageNo: number }) {
     return this.http.post<MasterPageResponse>(this.url(entity, 'GetAll'), request);
+  }
+  listAll(entity: string) {
+    const request = (pageNo: number) => this.list(entity, { searchValue: '', sortColumn: 'Name', sortDirection: 'ASC', pageSize: 200, pageNo });
+    return request(1).pipe(
+      expand(page => page.pageNumber < page.totalPage ? request(page.pageNumber + 1) : EMPTY),
+      reduce((rows, page) => rows.concat(page.data ?? []), [] as MasterRow[])
+    );
   }
   insert(entity: string, data: Record<string, unknown>) { return this.http.post<ApiResponse<unknown>>(this.url(entity, 'Insert'), { data }); }
   update(entity: string, id: number, data: Record<string, unknown>) { return this.http.put<ApiResponse<unknown>>(this.url(entity, 'Update'), { id, data }); }

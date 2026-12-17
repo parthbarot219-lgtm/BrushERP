@@ -25,6 +25,8 @@ public sealed class ManufacturingController(IManufacturingRepository repository)
  [HttpPost("bom")] public async Task<IActionResult> CreateBomLine([FromBody]BomInsertRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.CreateBomLine(r,UserId));
  [HttpPost("production-orders/list")] public async Task<IActionResult> ProductionOrders([FromBody]ProductionOrderListRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.GetProductionOrders(r));
  [HttpPost("job-cards/list")] public async Task<IActionResult> JobCards([FromBody]JobCardListRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.GetJobCards(r));
+ [HttpGet("job-cards/options")] public async Task<IActionResult> JobCardOptions()=>ApiResponseHelper.HandleApiResponse(await repository.GetJobCardOptions());
+ [HttpPost("job-cards/manual")] public async Task<IActionResult> CreateManualJobCard([FromBody]ManualJobCardInsertRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.CreateManualJobCard(r,UserId));
  [HttpPost("production-orders")] public async Task<IActionResult> CreateProductionOrder([FromBody]ProductionOrderInsertRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.CreateProductionOrder(r,UserId));
  [HttpPut("production-orders/status")] public async Task<IActionResult> ProductionOrderStatus([FromBody]ProductionOrderStatusRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.ChangeProductionOrderStatus(r,UserId));
  [HttpPost("material-issues/list")] public async Task<IActionResult> MaterialIssues([FromBody]MaterialIssueListRequest r)=>ApiResponseHelper.HandleApiResponse(await repository.GetMaterialIssues(r));

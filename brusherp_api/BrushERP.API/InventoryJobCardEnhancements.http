@@ -1,0 +1,27 @@
+@baseUrl = https://localhost:5001
+@token = {{jwtToken}}
+
+### Load supplier options for the raw-material master
+GET {{baseUrl}}/api/RawMaterial/GetSuppliers
+Authorization: Bearer {{token}}
+
+### Load products, workers, and valid BOM versions for manual job cards
+GET {{baseUrl}}/api/Manufacturing/job-cards/options
+Authorization: Bearer {{token}}
+
+### Create a manual job card (use IDs and a BOM version from the options response)
+POST {{baseUrl}}/api/Manufacturing/job-cards/manual
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "orderDate": "2026-12-14",
+  "productId": 1,
+  "size": null,
+  "quantity": 100,
+  "bomVersion": "V1",
+  "plannedStart": "2026-12-14",
+  "expectedCompletion": "2026-12-20",
+  "workerId": null,
+  "remarks": "Manual job card"
+}

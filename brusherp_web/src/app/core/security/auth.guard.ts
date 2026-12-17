@@ -20,7 +20,7 @@ export const authGuard: CanActivateFn = (route,state) => {
 export function moduleKeyForPath(path:string):string{
  const route=path.replace(/^\/+/,'').split('/')[0];
  const mapping:Record<string,string>={
-  dashboard:'dashboard',company:'company','company-branch':'company','raw-material-master':'raw-material-master','finished-product-master':'finished-product-master',
+  dashboard:'dashboard',company:'company','company-branch':'company','raw-material-master':'raw-material-master','raw-material-categories':'raw-material-master','raw-material-subcategories':'raw-material-master','finished-product-master':'finished-product-master','final-product-categories':'finished-product-master','final-product-subcategories':'finished-product-master',
   suppliers:'suppliers','dealers-customers':'dealers-customers',workers:'workers','chart-of-accounts':'chart-of-accounts',
   'raw-material-stock':'raw-material-stock','physical-verification':'physical-verification','finished-goods':'finished-goods',barcodes:'barcodes','barcode-management':'barcode-management',
   'purchase-requisition':'purchase-requisition',purchase:'purchase',grn:'grn','purchase-invoice':'purchase-invoice','purchase-return':'purchase-return','supplier-payment':'supplier-payment',

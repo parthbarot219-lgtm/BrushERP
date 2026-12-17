@@ -20,7 +20,9 @@ export class AdminLayout {
     { name: 'Overview', icon: '▦', links: [{ name: 'Dashboard', path: '/dashboard' }] },
     { name: 'Masters', icon: '◇', links: [
       { name: 'Company & Branch', path: '/company-branch' }, { name: 'Raw Material Master', path: '/raw-material-master' },
+      { name: 'Raw Material Categories', path: '/raw-material-categories' }, { name: 'Raw Material Subcategories', path: '/raw-material-subcategories' },
       { name: 'Finished Product Master', path: '/finished-product-master' }, { name: 'Suppliers', path: '/suppliers' },
+      { name: 'Final Product Categories', path: '/final-product-categories' }, { name: 'Final Product Subcategories', path: '/final-product-subcategories' },
       { name: 'Dealers & Customers', path: '/dealers-customers' }, { name: 'Workers', path: '/workers' },
       { name: 'Chart of Accounts', path: '/chart-of-accounts' }
     ] },

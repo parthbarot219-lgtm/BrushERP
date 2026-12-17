@@ -25,6 +25,9 @@ public sealed class ManufacturingRepository:IManufacturingRepository
  public Task<ApiResponse<JsonElement>> CreateBomLine(BomInsertRequest r,long? u)=>Mutate("dbo.USP_BOM_INSERT",Output(new{r.ProductId,r.Version,r.MaterialId,r.QuantityPerPiece,r.WastagePercent,r.LabourPerPiece,r.EffectiveDate,UserId=u}));
  public Task<ApiResponse<JsonElement>> GetProductionOrders(ProductionOrderListRequest r)=>List("dbo.USP_PRODUCTIONORDER_LIST",new{r.SearchValue,r.PageSize,r.PageNo},r.PageNo,r.PageSize);
  public Task<ApiResponse<JsonElement>> GetJobCards(JobCardListRequest r)=>List("dbo.USP_JOBCARD_LIST",new{r.SearchValue,r.PageSize,r.PageNo},r.PageNo,r.PageSize);
+ public async Task<ApiResponse<JsonElement>> GetJobCardOptions()
+ {var p=Output();p.Add("ResultJson",dbType:DbType.String,size:-1,direction:ParameterDirection.Output);await using var db=DBConnection.CreateConnection();await db.ExecuteAsync("dbo.USP_JOBCARD_OPTIONS",p,commandType:CommandType.StoredProcedure);var ok=p.Get<bool>("IsSucceeded");return new(p.Get<string>("Message"),(short)(ok?200:500),Json(p.Get<string>("ResultJson")),ErrorCode:ok?0:1);}
+ public Task<ApiResponse<JsonElement>> CreateManualJobCard(ManualJobCardInsertRequest r,long? u)=>Mutate("dbo.USP_JOBCARD_CREATE_MANUAL",Output(new{r.OrderDate,r.ProductId,r.Size,r.Quantity,r.BomVersion,r.PlannedStart,r.ExpectedCompletion,r.WorkerId,r.Remarks,UserId=u}));
  public Task<ApiResponse<JsonElement>> CreateProductionOrder(ProductionOrderInsertRequest r,long? u)=>Mutate("dbo.USP_PRODUCTIONORDER_INSERT",Output(new{r.OrderDate,r.ProductId,r.Size,r.Quantity,r.BomVersion,r.PlannedStart,r.ExpectedCompletion,r.WorkerId,r.Remarks,UserId=u}));
  public Task<ApiResponse<JsonElement>> ChangeProductionOrderStatus(ProductionOrderStatusRequest r,long? u)=>Mutate("dbo.USP_PRODUCTIONORDER_STATUS",Output(new{r.Id,r.Status,UserId=u}),false);
  public async Task<ApiResponse<JsonElement>> GetMaterialIssues(MaterialIssueListRequest r)

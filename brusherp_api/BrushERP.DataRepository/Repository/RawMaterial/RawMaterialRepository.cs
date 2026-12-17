@@ -9,6 +9,13 @@ namespace BrushERP.DataRepository.Repository.RawMaterial;
 
 public sealed class RawMaterialRepository : IRawMaterialRepository
 {
+    public async Task<ApiResponse<IReadOnlyList<RawMaterialSupplierOption>>> GetSuppliers()
+    {
+        await using var db = DBConnection.CreateConnection();
+        var rows = (await db.QueryAsync<RawMaterialSupplierOption>("dbo.USP_RAWMATERIAL_SUPPLIER_OPTIONS", commandType: CommandType.StoredProcedure)).AsList();
+        return new("Supplier options loaded.", 200, rows);
+    }
+
     public async Task<ApiResponse<IReadOnlyList<RawMaterialResponse>>> GetAll(RawMaterialListRequest request)
     {
         await using var db = DBConnection.CreateConnection();

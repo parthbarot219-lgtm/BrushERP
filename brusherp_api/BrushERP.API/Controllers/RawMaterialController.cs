@@ -21,6 +21,10 @@ public sealed class RawMaterialController(IRawMaterialRepository repository) : C
     public async Task<IActionResult> GetAll([FromBody] RawMaterialListRequest request) =>
         ApiResponseHelper.HandleApiResponse(await repository.GetAll(request));
 
+    [HttpGet("GetSuppliers")]
+    public async Task<IActionResult> GetSuppliers() =>
+        ApiResponseHelper.HandleApiResponse(await repository.GetSuppliers());
+
     [HttpPost("GetRawMaterialById")]
     public async Task<IActionResult> GetById([FromBody] BaseIdRequest request) =>
         ApiResponseHelper.HandleApiResponse(await repository.GetById(request));

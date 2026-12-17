@@ -44,6 +44,18 @@ public sealed class BomInsertRequest
 }
 public sealed class ProductionOrderListRequest:BaseListRequest { }
 public sealed class JobCardListRequest:BaseListRequest { }
+public sealed class ManualJobCardInsertRequest
+{
+ [Range(typeof(DateTime),"1900-01-01","2100-12-31")] public DateTime OrderDate { get; init; }
+ [Range(1,long.MaxValue)] public long ProductId { get; init; }
+ [StringLength(50)] public string? Size { get; init; }
+ [Range(typeof(decimal),"0.001","999999999999999")] public decimal Quantity { get; init; }
+ [Required,StringLength(30)] public string BomVersion { get; init; }="";
+ [Range(typeof(DateTime),"1900-01-01","2100-12-31")] public DateTime PlannedStart { get; init; }
+ [Range(typeof(DateTime),"1900-01-01","2100-12-31")] public DateTime ExpectedCompletion { get; init; }
+ [Range(1,long.MaxValue)] public long? WorkerId { get; init; }
+ [StringLength(500)] public string? Remarks { get; init; }
+}
 public sealed class ProductionOrderInsertRequest
 {
  [Range(typeof(DateTime),"1900-01-01","2100-12-31")] public DateTime OrderDate { get; init; }

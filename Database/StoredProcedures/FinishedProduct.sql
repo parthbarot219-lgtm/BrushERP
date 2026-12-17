@@ -11,16 +11,19 @@ BEGIN
     SET @SortDirection=CASE WHEN UPPER(@SortDirection)=N'DESC' THEN N'DESC' ELSE N'ASC' END;
     SET @SearchValue=NULLIF(LTRIM(RTRIM(@SearchValue)),N'');
     SELECT @TotalRecord=COUNT_BIG(1) FROM dbo.FinishedProduct WHERE IsDeleted=0 AND (@SearchValue IS NULL OR [Name] LIKE N'%' + @SearchValue + N'%');
-    SET @ResultJson=(SELECT Id AS id, [Code] AS code, [Name] AS name, [Category] AS category, [Brand] AS brand, [Size] AS size, [Variant] AS variant, [Unit] AS unit, [Barcode] AS barcode, [Hsn] AS hsn, [GstPercent] AS gstPercent, [StandardPrice] AS standardPrice, [DealerPrice] AS dealerPrice, [DistributorPrice] AS distributorPrice, [RetailPrice] AS retailPrice, [MinimumStock] AS minimumStock, [OpeningStock] AS openingStock, [PackConfiguration] AS packConfiguration, [ImageUrl] AS imageUrl, [Status] AS status, CreatedAt AS createdAt, UpdatedAt AS updatedAt FROM dbo.FinishedProduct
-        WHERE IsDeleted=0 AND (@SearchValue IS NULL OR [Name] LIKE N'%' + @SearchValue + N'%')
+    SET @ResultJson=(SELECT p.Id AS id, p.[Code] AS code, p.[Name] AS name, p.[Category] AS category,
+        p.CategoryId AS categoryId,p.SubcategoryId AS subcategoryId,s.Name AS subcategoryName,
+        p.[Brand] AS brand, p.[Size] AS size, p.[Variant] AS variant, p.[Unit] AS unit, p.[Barcode] AS barcode, p.[Hsn] AS hsn, p.[GstPercent] AS gstPercent, p.[StandardPrice] AS standardPrice, p.[DealerPrice] AS dealerPrice, p.[DistributorPrice] AS distributorPrice, p.[RetailPrice] AS retailPrice, p.[MinimumStock] AS minimumStock, p.[OpeningStock] AS openingStock, p.[PackConfiguration] AS packConfiguration, p.[ImageUrl] AS imageUrl, p.[Status] AS status, p.CreatedAt AS createdAt, p.UpdatedAt AS updatedAt FROM dbo.FinishedProduct AS p
+        LEFT JOIN dbo.FinalProductSubcategory AS s ON s.Id=p.SubcategoryId AND s.CategoryId=p.CategoryId
+        WHERE p.IsDeleted=0 AND (@SearchValue IS NULL OR p.[Name] LIKE N'%' + @SearchValue + N'%')
         ORDER BY
-            CASE WHEN @SortColumn=N'Id' AND @SortDirection=N'ASC' THEN Id END ASC,
-            CASE WHEN @SortColumn=N'Id' AND @SortDirection=N'DESC' THEN Id END DESC,
-            CASE WHEN @SortColumn=N'Name' AND @SortDirection=N'ASC' THEN [Name] END ASC,
-            CASE WHEN @SortColumn=N'Name' AND @SortDirection=N'DESC' THEN [Name] END DESC,
-        CASE WHEN @SortColumn = N'Code' AND @SortDirection = N'ASC' THEN [Code] END ASC,
-        CASE WHEN @SortColumn = N'Code' AND @SortDirection = N'DESC' THEN [Code] END DESC,
-            Id ASC OFFSET (@PageNo-1)*@PageSize ROWS FETCH NEXT @PageSize ROWS ONLY FOR JSON PATH);
+            CASE WHEN @SortColumn=N'Id' AND @SortDirection=N'ASC' THEN p.Id END ASC,
+            CASE WHEN @SortColumn=N'Id' AND @SortDirection=N'DESC' THEN p.Id END DESC,
+            CASE WHEN @SortColumn=N'Name' AND @SortDirection=N'ASC' THEN p.[Name] END ASC,
+            CASE WHEN @SortColumn=N'Name' AND @SortDirection=N'DESC' THEN p.[Name] END DESC,
+            CASE WHEN @SortColumn=N'Code' AND @SortDirection=N'ASC' THEN p.[Code] END ASC,
+            CASE WHEN @SortColumn=N'Code' AND @SortDirection=N'DESC' THEN p.[Code] END DESC,
+            p.Id ASC OFFSET (@PageNo-1)*@PageSize ROWS FETCH NEXT @PageSize ROWS ONLY FOR JSON PATH);
     SET @ResultJson=COALESCE(@ResultJson,N'[]'); SET @Message=N'FinishedProduct records loaded.'; SET @IsSucceeded=1;
 END;
 GO
@@ -30,7 +33,11 @@ CREATE OR ALTER PROCEDURE dbo.USP_FINISHEDPRODUCT_GETBYID
 AS
 BEGIN
     SET NOCOUNT ON;
-    SET @ResultJson=(SELECT Id AS id, [Code] AS code, [Name] AS name, [Category] AS category, [Brand] AS brand, [Size] AS size, [Variant] AS variant, [Unit] AS unit, [Barcode] AS barcode, [Hsn] AS hsn, [GstPercent] AS gstPercent, [StandardPrice] AS standardPrice, [DealerPrice] AS dealerPrice, [DistributorPrice] AS distributorPrice, [RetailPrice] AS retailPrice, [MinimumStock] AS minimumStock, [OpeningStock] AS openingStock, [PackConfiguration] AS packConfiguration, [ImageUrl] AS imageUrl, [Status] AS status, CreatedAt AS createdAt, UpdatedAt AS updatedAt FROM dbo.FinishedProduct WHERE Id=@Id AND IsDeleted=0 FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);
+    SET @ResultJson=(SELECT p.Id AS id,p.[Code] AS code,p.[Name] AS name,p.[Category] AS category,
+        p.CategoryId AS categoryId,p.SubcategoryId AS subcategoryId,s.Name AS subcategoryName,
+        p.[Brand] AS brand,p.[Size] AS size,p.[Variant] AS variant,p.[Unit] AS unit,p.[Barcode] AS barcode,p.[Hsn] AS hsn,p.[GstPercent] AS gstPercent,p.[StandardPrice] AS standardPrice,p.[DealerPrice] AS dealerPrice,p.[DistributorPrice] AS distributorPrice,p.[RetailPrice] AS retailPrice,p.[MinimumStock] AS minimumStock,p.[OpeningStock] AS openingStock,p.[PackConfiguration] AS packConfiguration,p.[ImageUrl] AS imageUrl,p.[Status] AS status,p.CreatedAt AS createdAt,p.UpdatedAt AS updatedAt
+        FROM dbo.FinishedProduct AS p LEFT JOIN dbo.FinalProductSubcategory AS s ON s.Id=p.SubcategoryId AND s.CategoryId=p.CategoryId
+        WHERE p.Id=@Id AND p.IsDeleted=0 FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);
     SET @IsSucceeded=CASE WHEN @ResultJson IS NULL THEN 0 ELSE 1 END;
     SET @Message=CASE WHEN @IsSucceeded=1 THEN N'FinishedProduct record loaded.' ELSE N'FinishedProduct record was not found.' END;
 END;
@@ -45,9 +52,23 @@ BEGIN
     BEGIN TRY
         IF ISJSON(@PayloadJson)<>1 THROW 50001,N'Payload must be valid JSON.',1;
         BEGIN TRANSACTION;
-        INSERT dbo.FinishedProduct([Code],[Name],[Category],[Brand],[Size],[Variant],[Unit],[Barcode],[Hsn],[GstPercent],[StandardPrice],[DealerPrice],[DistributorPrice],[RetailPrice],[MinimumStock],[OpeningStock],[PackConfiguration],[ImageUrl],[Status],CreatedBy) SELECT j.[Code],j.[Name],j.[Category],j.[Brand],j.[Size],j.[Variant],j.[Unit],j.[Barcode],j.[Hsn],j.[GstPercent],j.[StandardPrice],j.[DealerPrice],j.[DistributorPrice],j.[RetailPrice],j.[MinimumStock],j.[OpeningStock],j.[PackConfiguration],j.[ImageUrl],j.[Status],@ActorId FROM OPENJSON(@PayloadJson) WITH([Code] NVARCHAR(50) '$.code',
+        DECLARE @CategoryId BIGINT,@SubcategoryId BIGINT,@Category NVARCHAR(50);
+        SELECT @CategoryId=TRY_CONVERT(BIGINT,JSON_VALUE(@PayloadJson,N'$.categoryId')),
+               @SubcategoryId=TRY_CONVERT(BIGINT,JSON_VALUE(@PayloadJson,N'$.subcategoryId'));
+        IF @CategoryId IS NULL
+            SELECT @CategoryId=Id FROM dbo.FinalProductCategory
+            WHERE Name=LTRIM(RTRIM(JSON_VALUE(@PayloadJson,N'$.category'))) AND IsDeleted=0 AND Status=N'Active';
+        SELECT @Category=Name FROM dbo.FinalProductCategory
+        WHERE Id=@CategoryId AND IsDeleted=0 AND Status=N'Active';
+        IF @CategoryId IS NULL OR @Category IS NULL THROW 50401,N'Select an active final product category.',1;
+        IF @SubcategoryId IS NOT NULL AND NOT EXISTS
+            (SELECT 1 FROM dbo.FinalProductSubcategory WHERE Id=@SubcategoryId AND CategoryId=@CategoryId AND IsDeleted=0 AND Status=N'Active')
+            THROW 50402,N'Select an active subcategory under the selected category.',1;
+        INSERT dbo.FinishedProduct([Code],[Name],[Category],CategoryId,SubcategoryId,[Brand],[Size],[Variant],[Unit],[Barcode],[Hsn],[GstPercent],[StandardPrice],[DealerPrice],[DistributorPrice],[RetailPrice],[MinimumStock],[OpeningStock],[PackConfiguration],[ImageUrl],[Status],CreatedBy) SELECT j.[Code],j.[Name],@Category,@CategoryId,@SubcategoryId,j.[Brand],j.[Size],j.[Variant],j.[Unit],j.[Barcode],j.[Hsn],j.[GstPercent],j.[StandardPrice],j.[DealerPrice],j.[DistributorPrice],j.[RetailPrice],j.[MinimumStock],j.[OpeningStock],j.[PackConfiguration],j.[ImageUrl],j.[Status],@ActorId FROM OPENJSON(@PayloadJson) WITH([Code] NVARCHAR(50) '$.code',
             [Name] NVARCHAR(160) '$.name',
             [Category] NVARCHAR(50) '$.category',
+            [CategoryId] BIGINT '$.categoryId',
+            [SubcategoryId] BIGINT '$.subcategoryId',
             [Brand] NVARCHAR(100) '$.brand',
             [Size] NVARCHAR(50) '$.size',
             [Variant] NVARCHAR(100) '$.variant',
@@ -85,9 +106,23 @@ BEGIN
     BEGIN TRY
         IF ISJSON(@PayloadJson)<>1 THROW 50001,N'Payload must be valid JSON.',1;
         BEGIN TRANSACTION;
+        DECLARE @CategoryId BIGINT,@SubcategoryId BIGINT,@Category NVARCHAR(50);
+        SELECT @CategoryId=TRY_CONVERT(BIGINT,JSON_VALUE(@PayloadJson,N'$.categoryId')),
+               @SubcategoryId=TRY_CONVERT(BIGINT,JSON_VALUE(@PayloadJson,N'$.subcategoryId'));
+        IF @CategoryId IS NULL
+            SELECT @CategoryId=Id FROM dbo.FinalProductCategory
+            WHERE Name=LTRIM(RTRIM(JSON_VALUE(@PayloadJson,N'$.category'))) AND IsDeleted=0 AND Status=N'Active';
+        SELECT @Category=Name FROM dbo.FinalProductCategory
+        WHERE Id=@CategoryId AND IsDeleted=0 AND Status=N'Active';
+        IF @CategoryId IS NULL OR @Category IS NULL THROW 50401,N'Select an active final product category.',1;
+        IF @SubcategoryId IS NOT NULL AND NOT EXISTS
+            (SELECT 1 FROM dbo.FinalProductSubcategory WHERE Id=@SubcategoryId AND CategoryId=@CategoryId AND IsDeleted=0 AND Status=N'Active')
+            THROW 50402,N'Select an active subcategory under the selected category.',1;
         UPDATE t SET [Code]=j.[Code],
             [Name]=j.[Name],
-            [Category]=j.[Category],
+            [Category]=@Category,
+            CategoryId=@CategoryId,
+            SubcategoryId=@SubcategoryId,
             [Brand]=j.[Brand],
             [Size]=j.[Size],
             [Variant]=j.[Variant],

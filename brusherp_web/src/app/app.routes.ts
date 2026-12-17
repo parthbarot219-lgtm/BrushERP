@@ -24,6 +24,8 @@ export const routes: Routes = [
   { path: '', component: AdminLayout, canActivate: [authGuard], children: [
     { path: '', pathMatch: 'full', redirectTo: 'dashboard' }, { path: 'dashboard', component: DashboardPage, data:{module:'dashboard'} },
     { path: 'raw-material-master', component: RawMaterialMasterPage },
+    { path: 'raw-material-categories', component: CoreMasterPage, data: { entity: 'raw-material-category', module: 'raw-material-master' } },
+    { path: 'raw-material-subcategories', component: CoreMasterPage, data: { entity: 'raw-material-subcategory', module: 'raw-material-master' } },
     { path: 'raw-material-stock', loadComponent: () => import('./pages/inventory/raw-material-stock').then(m => m.RawMaterialStockPage), data:{module:'raw-material-stock'} },
     { path: 'physical-verification', loadComponent: () => import('./pages/inventory/physical-verification').then(m => m.PhysicalVerificationPage) },
     { path: 'finished-goods', loadComponent: () => import('./pages/inventory/finished-goods').then(m => m.FinishedGoodsPage) },
@@ -32,6 +34,8 @@ export const routes: Routes = [
     { path: 'barcode-scan-log', redirectTo: 'barcode-management', pathMatch:'full' },
     { path: 'company-branch', component: CoreMasterPage, data: { entity: 'company-branch' } },
     { path: 'finished-product-master', component: CoreMasterPage, data: { entity: 'finished-product' } },
+    { path: 'final-product-categories', component: CoreMasterPage, data: { entity: 'final-product-category', module: 'finished-product-master' } },
+    { path: 'final-product-subcategories', component: CoreMasterPage, data: { entity: 'final-product-subcategory', module: 'finished-product-master' } },
     { path: 'suppliers', component: CoreMasterPage, data: { entity: 'supplier' } },
     { path: 'dealers-customers', component: CoreMasterPage, data: { entity: 'dealer-customer' } },
     { path: 'workers', component: CoreMasterPage, data: { entity: 'worker' } },

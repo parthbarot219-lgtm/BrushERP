@@ -23,7 +23,8 @@ public sealed class GlobalExceptionMiddleware(RequestDelegate next, ILogger<Glob
         catch (Exception exception)
         {
             stopwatch.Stop();
-            var statusCode = exception is SqlException ? (int)HttpStatusCode.ServiceUnavailable : (int)HttpStatusCode.InternalServerError;
+            var isTransientDatabaseError = exception is SqlException { IsTransient: true };
+            var statusCode = isTransientDatabaseError ? (int)HttpStatusCode.ServiceUnavailable : (int)HttpStatusCode.InternalServerError;
             logger.LogError(exception, "Unhandled {ExceptionType} for HTTP {Method} {Path}; status {StatusCode}; duration {ElapsedMs} ms; correlation ID {CorrelationId}",
                 exception.GetType().Name, context.Request.Method, context.Request.Path, statusCode, stopwatch.ElapsedMilliseconds, correlationId);
             if (context.Response.HasStarted) throw;
@@ -33,7 +34,8 @@ public sealed class GlobalExceptionMiddleware(RequestDelegate next, ILogger<Glob
             context.Response.ContentType = "application/json";
             await context.Response.WriteAsync(JsonSerializer.Serialize(new
             {
-                message = exception is SqlException ? "The database is temporarily unavailable." : "The request could not be completed.",
+                message = isTransientDatabaseError ? "The database is temporarily unavailable." : "The request could not be completed.",
+                correlationId,
                 status = statusCode, data = (object?)null, totalPage = 0, pageSize = 10, pageNumber = 1,
                 totalRecord = 0, returnId = (long?)null, errorCode = statusCode
             }));

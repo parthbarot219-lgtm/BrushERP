@@ -59,6 +59,64 @@ BEGIN
 END;
 GO
 
+CREATE OR ALTER PROCEDURE dbo.USP_JOBCARD_OPTIONS
+ @ResultJson NVARCHAR(MAX) OUTPUT,@Message NVARCHAR(4000) OUTPUT,@IsSucceeded BIT OUTPUT
+AS
+BEGIN
+ SET NOCOUNT ON;
+ SET @ResultJson=(SELECT
+  JSON_QUERY((SELECT DISTINCT p.Id AS id,p.Code AS code,p.Name AS name,p.Size AS size
+   FROM dbo.FinishedProduct p JOIN dbo.BillOfMaterial b ON b.ProductId=p.Id
+   WHERE p.IsDeleted=0 AND p.Status=N'Active' FOR JSON PATH)) AS products,
+  JSON_QUERY((SELECT w.Id AS id,w.Name AS name FROM dbo.Worker w
+   WHERE w.IsDeleted=0 AND w.Status=N'Active' ORDER BY w.Name,w.Id FOR JSON PATH)) AS workers,
+  JSON_QUERY((SELECT b.ProductId AS productId,b.Version AS version,b.EffectiveDate AS effectiveDate
+   FROM dbo.BillOfMaterial b JOIN dbo.FinishedProduct p ON p.Id=b.ProductId
+   WHERE p.IsDeleted=0 AND p.Status=N'Active'
+   GROUP BY b.ProductId,b.Version,b.EffectiveDate
+   ORDER BY b.ProductId,b.EffectiveDate DESC,b.Version FOR JSON PATH)) AS bomVersions
+  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);
+ SET @ResultJson=COALESCE(@ResultJson,N'{"products":[],"workers":[],"bomVersions":[]}');
+ SET @Message=N'Job card options loaded.'; SET @IsSucceeded=1;
+END;
+GO
+
+CREATE OR ALTER PROCEDURE dbo.USP_JOBCARD_CREATE_MANUAL
+ @OrderDate DATE,@ProductId BIGINT,@Size NVARCHAR(50)=NULL,@Quantity DECIMAL(18,3),
+ @BomVersion NVARCHAR(30),@PlannedStart DATE,@ExpectedCompletion DATE,@WorkerId BIGINT=NULL,
+ @Remarks NVARCHAR(500)=NULL,@UserId BIGINT=NULL,@ReturnId BIGINT OUTPUT,
+ @Message NVARCHAR(4000) OUTPUT,@IsSucceeded BIT OUTPUT
+AS
+BEGIN
+ SET NOCOUNT ON; SET XACT_ABORT ON;
+ BEGIN TRY
+  IF @Quantity<=0 OR @PlannedStart<@OrderDate OR @ExpectedCompletion<@PlannedStart
+   THROW 50320,N'Job card quantity or dates are invalid.',1;
+  IF NOT EXISTS(SELECT 1 FROM dbo.FinishedProduct WHERE Id=@ProductId AND IsDeleted=0 AND Status=N'Active')
+   THROW 50321,N'Select an active finished product.',1;
+  IF NOT EXISTS(SELECT 1 FROM dbo.BillOfMaterial WHERE ProductId=@ProductId AND Version=@BomVersion AND EffectiveDate<=@PlannedStart)
+   THROW 50322,N'No effective BOM version exists for this product and planned start date.',1;
+  IF @WorkerId IS NOT NULL AND NOT EXISTS(SELECT 1 FROM dbo.Worker WHERE Id=@WorkerId AND IsDeleted=0 AND Status=N'Active')
+   THROW 50323,N'Select an active worker.',1;
+  BEGIN TRANSACTION;
+  INSERT dbo.ProductionOrder(OrderDate,ProductId,Size,Quantity,BomVersion,PlannedStart,ExpectedCompletion,WorkerId,Status,Remarks,CreatedBy)
+  VALUES(@OrderDate,@ProductId,NULLIF(@Size,N''),@Quantity,@BomVersion,@PlannedStart,@ExpectedCompletion,@WorkerId,N'Draft',NULLIF(@Remarks,N''),@UserId);
+  DECLARE @ProductionOrderId BIGINT=CONVERT(BIGINT,SCOPE_IDENTITY());
+  INSERT dbo.JobCard(ProductionOrderId,WorkerId,Status,CreationType,Remarks,CreatedBy)
+  VALUES(@ProductionOrderId,@WorkerId,N'Not Started',N'Manual',NULLIF(@Remarks,N''),@UserId);
+  SET @ReturnId=CONVERT(BIGINT,SCOPE_IDENTITY());
+  INSERT dbo.AuditLog(UserId,Module,RecordReference,Action,Details)
+  VALUES(@UserId,N'JobCard',N'JC-'+CONVERT(NVARCHAR(30),@ReturnId),N'ManualCreate',
+   (SELECT @ProductionOrderId AS productionOrderId,@ProductId AS productId,@Quantity AS quantity,@BomVersion AS bomVersion FOR JSON PATH,WITHOUT_ARRAY_WRAPPER));
+  COMMIT; SET @Message=N'Manual job card created.'; SET @IsSucceeded=1;
+ END TRY
+ BEGIN CATCH
+  IF XACT_STATE()<>0 ROLLBACK;
+  SET @ReturnId=NULL; SET @Message=ERROR_MESSAGE(); SET @IsSucceeded=0;
+ END CATCH
+END;
+GO
+
 CREATE OR ALTER PROCEDURE dbo.USP_PRODUCTIONORDER_STATUS
  @Id BIGINT,@Status NVARCHAR(30),@UserId BIGINT=NULL,@Message NVARCHAR(4000) OUTPUT,@IsSucceeded BIT OUTPUT
 AS

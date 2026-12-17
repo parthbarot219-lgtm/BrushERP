@@ -9,6 +9,10 @@ public static class MasterEntityRegistry
         {
             ["company-branch"] = new("company-branch", "COMPANYBRANCH", "Company & Branch"),
             ["finished-product"] = new("finished-product", "FINISHEDPRODUCT", "Finished Product Master"),
+            ["raw-material-category"] = new("raw-material-category", "RAWMATERIALCATEGORY", "Raw Material Category"),
+            ["raw-material-subcategory"] = new("raw-material-subcategory", "RAWMATERIALSUBCATEGORY", "Raw Material Subcategory"),
+            ["final-product-category"] = new("final-product-category", "FINALPRODUCTCATEGORY", "Final Product Category"),
+            ["final-product-subcategory"] = new("final-product-subcategory", "FINALPRODUCTSUBCATEGORY", "Final Product Subcategory"),
             ["supplier"] = new("supplier", "SUPPLIER", "Supplier"),
             ["dealer-customer"] = new("dealer-customer", "DEALERCUSTOMER", "Dealer & Customer"),
             ["worker"] = new("worker", "WORKER", "Worker"),

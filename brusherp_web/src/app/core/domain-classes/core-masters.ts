@@ -1,5 +1,5 @@
 export type MasterFieldType = 'text' | 'number' | 'date' | 'select' | 'checkbox' | 'file';
-export interface MasterField { key: string; label: string; type?: MasterFieldType; required?: boolean; min?: number; step?: number | 'any'; options?: string[]; defaultValue?: string | number | boolean | null }
+export interface MasterField { key: string; label: string; type?: MasterFieldType; required?: boolean; min?: number; step?: number | 'any'; options?: string[]; optionsSource?: string; optionDependsOn?: string; defaultValue?: string | number | boolean | null }
 export interface MasterColumn { key: string; label: string }
 export interface CoreMasterDefinition { entity: string; title: string; searchColumn: string; fields: MasterField[]; columns: MasterColumn[] }
 
@@ -15,7 +15,8 @@ const branch = { entity: 'company-branch', title: 'Company & Branch', searchColu
 
 const finishedProduct = { entity: 'finished-product', title: 'Finished Product Master', searchColumn: 'Name', fields: [
   { key: 'code', label: 'Code', required: true }, { key: 'name', label: 'Name', required: true },
-  { key: 'category', label: 'Category', type: 'select' as const, required: true, options: ['Paint Brushes', 'Paint Rollers', 'Roller Refills', 'Other Manufacturing Products'], defaultValue: 'Paint Brushes' },
+  { key: 'categoryId', label: 'Category', type: 'select' as const, required: true, optionsSource: 'final-product-category', defaultValue: null },
+  { key: 'subcategoryId', label: 'Subcategory', type: 'select' as const, optionsSource: 'final-product-subcategory', optionDependsOn: 'categoryId', defaultValue: null },
   { key: 'brand', label: 'Brand' }, { key: 'size', label: 'Size' }, { key: 'variant', label: 'Variant' },
   { key: 'unit', label: 'Unit', type: 'select' as const, required: true, options: ['Pcs', 'Dozen', 'Box', 'Carton', 'Set'], defaultValue: 'Pcs' },
   { key: 'barcode', label: 'Barcode' }, { key: 'hsn', label: 'HSN' },
@@ -27,7 +28,25 @@ const finishedProduct = { entity: 'finished-product', title: 'Finished Product M
   { key: 'minimumStock', label: 'Minimum stock', type: 'number' as const, min: 0, step: 0.001 },
   { key: 'openingStock', label: 'Opening stock', type: 'number' as const, min: 0, step: 0.001 },
   { key: 'packConfiguration', label: 'Pack configuration' }, { key: 'imageUrl', label: 'Product image URL', type: 'text' as const }, status
-], columns: [{ key: 'code', label: 'Code' }, { key: 'name', label: 'Product' }, { key: 'category', label: 'Category' }, { key: 'size', label: 'Size' }, { key: 'unit', label: 'Unit' }, { key: 'dealerPrice', label: 'Dealer price' }, { key: 'status', label: 'Status' }] } satisfies CoreMasterDefinition;
+], columns: [{ key: 'code', label: 'Code' }, { key: 'name', label: 'Product' }, { key: 'category', label: 'Category' }, { key: 'subcategoryName', label: 'Subcategory' }, { key: 'size', label: 'Size' }, { key: 'unit', label: 'Unit' }, { key: 'dealerPrice', label: 'Dealer price' }, { key: 'status', label: 'Status' }] } satisfies CoreMasterDefinition;
+
+const rawMaterialCategory = { entity: 'raw-material-category', title: 'Raw Material Categories', searchColumn: 'Name', fields: [
+  { key: 'name', label: 'Category name', required: true }, status
+], columns: [{ key: 'name', label: 'Category' }, { key: 'status', label: 'Status' }] } satisfies CoreMasterDefinition;
+
+const rawMaterialSubcategory = { entity: 'raw-material-subcategory', title: 'Raw Material Subcategories', searchColumn: 'Name', fields: [
+  { key: 'categoryId', label: 'Raw material category', type: 'select' as const, required: true, optionsSource: 'raw-material-category', defaultValue: null },
+  { key: 'name', label: 'Subcategory name', required: true }, status
+], columns: [{ key: 'categoryName', label: 'Category' }, { key: 'name', label: 'Subcategory' }, { key: 'status', label: 'Status' }] } satisfies CoreMasterDefinition;
+
+const finalProductCategory = { entity: 'final-product-category', title: 'Final Product Categories', searchColumn: 'Name', fields: [
+  { key: 'name', label: 'Category name', required: true }, status
+], columns: [{ key: 'name', label: 'Category' }, { key: 'status', label: 'Status' }] } satisfies CoreMasterDefinition;
+
+const finalProductSubcategory = { entity: 'final-product-subcategory', title: 'Final Product Subcategories', searchColumn: 'Name', fields: [
+  { key: 'categoryId', label: 'Final product category', type: 'select' as const, required: true, optionsSource: 'final-product-category', defaultValue: null },
+  { key: 'name', label: 'Subcategory name', required: true }, status
+], columns: [{ key: 'categoryName', label: 'Category' }, { key: 'name', label: 'Subcategory' }, { key: 'status', label: 'Status' }] } satisfies CoreMasterDefinition;
 
 const supplier = { entity: 'supplier', title: 'Suppliers', searchColumn: 'Name', fields: [
   { key: 'name', label: 'Name', required: true }, { key: 'contactPerson', label: 'Contact person' }, { key: 'phone', label: 'Phone' },
@@ -72,4 +91,4 @@ const appUser = { entity: 'app-user', title: 'Users & Roles', searchColumn: 'Ful
   status
 ], columns: [{ key: 'username', label: 'Username' }, { key: 'fullName', label: 'Full name' }, { key: 'role', label: 'Role' }, { key: 'phone', label: 'Phone' }, { key: 'status', label: 'Status' }] } satisfies CoreMasterDefinition;
 
-export const CORE_MASTERS: Record<string, CoreMasterDefinition> = Object.fromEntries([branch, finishedProduct, supplier, dealer, worker, account, appUser].map(item => [item.entity, item]));
+export const CORE_MASTERS: Record<string, CoreMasterDefinition> = Object.fromEntries([branch, finishedProduct, rawMaterialCategory, rawMaterialSubcategory, finalProductCategory, finalProductSubcategory, supplier, dealer, worker, account, appUser].map(item => [item.entity, item]));

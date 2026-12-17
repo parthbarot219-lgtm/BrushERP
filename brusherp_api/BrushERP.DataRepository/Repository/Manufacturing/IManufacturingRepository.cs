@@ -16,6 +16,8 @@ public interface IManufacturingRepository
  Task<ApiResponse<JsonElement>> CreateBomLine(BomInsertRequest request,long? userId);
  Task<ApiResponse<JsonElement>> GetProductionOrders(ProductionOrderListRequest request);
  Task<ApiResponse<JsonElement>> GetJobCards(JobCardListRequest request);
+ Task<ApiResponse<JsonElement>> GetJobCardOptions();
+ Task<ApiResponse<JsonElement>> CreateManualJobCard(ManualJobCardInsertRequest request,long? userId);
  Task<ApiResponse<JsonElement>> CreateProductionOrder(ProductionOrderInsertRequest request,long? userId);
  Task<ApiResponse<JsonElement>> ChangeProductionOrderStatus(ProductionOrderStatusRequest request,long? userId);
  Task<ApiResponse<JsonElement>> GetMaterialIssues(MaterialIssueListRequest request);

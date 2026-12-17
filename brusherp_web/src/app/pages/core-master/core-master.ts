@@ -10,6 +10,7 @@ import { HasPermissionDirective } from '../../core/directives/has-permission.dir
 
 @Component({ selector: 'app-core-master', standalone: true, imports: [FormsModule, ReactiveFormsModule,HasPermissionDirective], templateUrl: './core-master.html', styleUrl: './core-master.scss' })
 export class CoreMasterPage implements OnInit {
+  private readonly dynamicOptions: Record<string, Array<{ value: number; label: string; parentId?: number }>> = {};
   private readonly pageChangeDetection = registerPageChangeDetector();
   definition!: CoreMasterDefinition;
   rows: MasterRow[] = [];
@@ -45,6 +46,7 @@ export class CoreMasterPage implements OnInit {
     const entity = this.route.snapshot.data['entity'] as string;
     this.definition = CORE_MASTERS[entity];
     this.resetForm();
+    this.loadDynamicOptions();
     this.load();
     if(entity==='app-user')this.loadRoles();
   }
@@ -58,8 +60,8 @@ export class CoreMasterPage implements OnInit {
     });
   }
 
-  openNew(): void { this.selectedId = undefined; this.editing = true; this.error = ''; this.resetForm(); if(this.definition.entity==='app-user')this.userRoleChanged(); }
-  openEdit(row: MasterRow): void { this.selectedId = row.id; this.editing = true; this.error = ''; this.resetForm(row); if(this.definition.entity==='app-user')this.userRoleChanged(); }
+  openNew(): void { this.selectedId = undefined; this.editing = true; this.error = ''; this.resetForm(); this.loadDynamicOptions(); if(this.definition.entity==='app-user')this.userRoleChanged(); }
+  openEdit(row: MasterRow): void { this.selectedId = row.id; this.editing = true; this.error = ''; this.resetForm(row); this.loadDynamicOptions(); if(this.definition.entity==='app-user')this.userRoleChanged(); }
   closeEditor(): void { this.editing = false; this.selectedId = undefined; }
 
   save(): void {
@@ -81,7 +83,11 @@ export class CoreMasterPage implements OnInit {
     this.error = '';
     const action = this.selectedId ? this.masters.update(this.definition.entity, this.selectedId, values) : this.masters.insert(this.definition.entity, values);
     action.subscribe({
-      next: result => { this.saving = false; this.notice = result.message; this.closeEditor(); this.load(); },
+      next: result => {
+        this.saving = false;
+        if (result.errorCode) { this.error = result.message; return; }
+        this.notice = result.message; this.closeEditor(); this.load();
+      },
       error: err => { this.saving = false; this.error = err?.error?.message ?? 'Save failed.'; }
     });
   }
@@ -210,7 +216,7 @@ export class CoreMasterPage implements OnInit {
   get visibleEnd(): number { return Math.min(this.pageNo * this.pageSize, this.totalRecord); }
   printPage(): void { window.print(); }
   permissionKey():string{
-    const map:Record<string,string>={'company-branch':'company','raw-material':'raw-material-master','raw-material-master':'raw-material-master','finished-product':'finished-product-master','supplier':'suppliers','dealer-customer':'dealers-customers','worker':'workers','chart-of-account':'chart-of-accounts','app-user':'users-roles'};
+    const map:Record<string,string>={'company-branch':'company','raw-material':'raw-material-master','raw-material-master':'raw-material-master','raw-material-category':'raw-material-master','raw-material-subcategory':'raw-material-master','finished-product':'finished-product-master','final-product-category':'finished-product-master','final-product-subcategory':'finished-product-master','supplier':'suppliers','dealer-customer':'dealers-customers','worker':'workers','chart-of-account':'chart-of-accounts','app-user':'users-roles'};
     return map[this.definition?.entity]??this.definition?.entity??'';
   }
   exportCsv():void{
@@ -232,5 +238,35 @@ export class CoreMasterPage implements OnInit {
       controls[field.key] = new FormControl(initial, validators);
     }
     this.form = new FormGroup(controls);
+  }
+
+  optionsFor(field: MasterField): Array<{ value: number; label: string; parentId?: number }> {
+    const options = field.optionsSource ? this.dynamicOptions[field.optionsSource] ?? [] : [];
+    if (!field.optionDependsOn) return options;
+    const parentId = Number(this.form.controls[field.optionDependsOn]?.value);
+    return parentId > 0 ? options.filter(option => option.parentId === parentId) : [];
+  }
+
+  fieldChanged(field: MasterField): void {
+    if (field.key === 'categoryId' && this.form.controls['subcategoryId'])
+      this.form.controls['subcategoryId'].setValue(null);
+  }
+
+  private loadDynamicOptions(): void {
+    const sources = new Set(this.definition.fields.map(field => field.optionsSource).filter((source): source is string => !!source));
+    for (const entity of sources) {
+      this.masters.listAll(entity).subscribe({
+        next: rows => {
+          this.dynamicOptions[entity] = rows
+            .filter(row => row['status'] === 'Active')
+            .map(row => ({
+              value: row.id,
+              label: String(row['name'] ?? ''),
+              parentId: Number(row['categoryId']) || undefined
+            }));
+        },
+        error: err => this.error = err?.error?.message ?? `Could not load ${entity} options.`
+      });
+    }
   }
 }
